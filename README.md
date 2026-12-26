@@ -1,0 +1,145 @@
+# TechLab
+
+## Purpose
+
+TechLab is an English-language, problem-based learning platform for software engineers. It helps learners develop practical technical skills and prepare for technical interviews by solving realistic engineering problems.
+
+TechLab is not primarily a technology playground, a collection of interview questions, or an architecture diagram editor. Learners investigate a situation, understand the relevant concepts, make changes, and verify whether their solution actually works.
+
+## Initial scope
+
+Build two independently usable learning modules in a single repository:
+
+1. **Database Lab**
+2. **Cybersecurity Lab**
+
+Develop and test the modules incrementally. Establish a complete, usable learning experience with a small number of high-quality scenarios before expanding the scenario catalogue.
+
+The shared platform should support additional modules in the future, such as Distributed Systems, Kubernetes, Terraform, and AI Engineering. Future modules must not delay or complicate the first two.
+
+## Core requirements
+
+- The entire initial application must run on GitHub Pages.
+- All interface text, scenarios, definitions, hints, feedback, and documentation must be in English.
+- Learners must be able to complete the initial scenarios directly in a browser without installing software, starting a backend, creating an account, paying for a service, or supplying an API key.
+- Keep the platform modular. Scenarios, module-specific features, and validation rules should be independently developable and testable.
+- Use realistic but fictional businesses, systems, data, and incidents. Never require access to a real company's systems or data.
+- Prefer meaningful interaction with code, queries, configurations, and system components over multiple-choice questions.
+- Visualizations must help learners investigate a problem, understand relationships, or see the consequences of their actions. They must not be purely decorative.
+- Prefer actual browser-compatible execution where practical. Where a system must be simulated, clearly disclose what is modeled and what is not.
+- The initial application must not depend on AI for operation, content delivery, or solution validation.
+
+## Learning experience
+
+The target learner may already be an experienced software developer while having little or no knowledge of the specific topic. Do not assume that general engineering experience implies knowledge of database internals, security concepts, or terminology.
+
+Start from common technical interview topics, but turn them into realistic workplace problems instead of presenting conventional questions and answers. The learner should gain both practical problem-solving experience and the ability to explain the underlying concept in an interview.
+
+A scenario should normally provide:
+
+1. **Situation:** a concrete problem, its business or technical impact, and the expected outcome.
+2. **Evidence:** the relevant system diagram, data model, source code, configuration, logs, metrics, query results, or other information needed to investigate.
+3. **Investigation:** interactive views or tools that allow the learner to explore the evidence.
+4. **Solution:** a way to implement a change, such as editing SQL or code, modifying permissions, or adjusting a configuration.
+5. **Verification:** reproducible checks and clear feedback about what works and what still fails.
+6. **Explanation:** after the exercise, explain the root cause, why the solution works, its limitations, and relevant alternative approaches. Include a short interview-oriented recap.
+
+Learning support must be available at every stage:
+
+- Explain unfamiliar technical terms through accessible, clickable or hoverable tooltips, inline definitions, or a contextual glossary. Support touch and keyboard use, not just mouse hover.
+- Explain prerequisite concepts before relying on them. Do not require the learner to leave the application and research basic terminology.
+- Keep definitions short by default, with optional expanded explanations and examples.
+- Offer progressive hints, from a small clue to a guided walkthrough. The learner should be able to request help without losing progress.
+- Avoid exposing the root cause or ready-made solution in the initial problem statement, definitions, or visualizations.
+- Start with introductory scenarios, even for topics that commonly appear in senior interviews. Increase complexity gradually.
+- Allow learners to retry, reset, and experiment without lasting consequences. A wrong answer should produce useful feedback.
+
+## Explanation quality
+
+Use the existing [Text Quality Guard](https://github.com/apostx/text-quality-guard-mcp) project's [Explanation Planning skill](https://github.com/apostx/text-quality-guard-mcp/tree/main/skills/explanation-planning) when authoring definitions, concept tooltips, hints, prerequisite explanations, and solution explanations.
+
+Use the skill during content authoring, not as a required runtime AI service. Follow its current documented installation and activation instructions, including its reference material where relevant. The existing skill guides explanation generation; it is not an independent automated correctness validator.
+
+Recommended audience profile for introductory content:
+
+- Topic knowledge: newcomer or beginner in the specific subject.
+- General software development knowledge: experienced, where appropriate.
+- English: clear B1-style English while retaining precise technical terminology.
+- Detail: brief for tooltips; standard or detailed for expanded explanations.
+- Abstraction: concrete behavior before broader principles or formal definitions.
+
+Explanations must establish the necessary context, identify the entities and their relationships, and explain what actually happens and why. Avoid vague wording, unexplained jargon, unnecessary background, oversimplification that changes the meaning, and definitions that merely restate a term.
+
+Author and review explanations for technical accuracy. Reuse shared concept definitions where the meaning is the same, and add context-specific details only where needed.
+
+## Database Lab
+
+Focus initially on relational databases and SQL, with the option to add other database technologies later. Scenarios should be based on realistic application behavior, data correctness, and database performance.
+
+Suggested initial scenario sequence, subject to refinement:
+
+| Scenario | Concepts to learn | Example completion criteria |
+| --- | --- | --- |
+| Missing orders in a report | Tables, primary and foreign keys, JOINs | Return the correct records, including the required edge cases. |
+| Incorrect sales totals | Aggregation, grouping, duplicate rows | Produce correct totals for the supplied data and additional test cases. |
+| Slow order history API | Indexes, query execution plans, filtering and sorting | Preserve query results and demonstrate an appropriate improvement using reproducible execution-plan or operation-count evidence. |
+| Duplicate customer or order records | Unique constraints, data integrity | Prevent unwanted duplicates without rejecting legitimate records. |
+| Inconsistent account balance | Transactions, atomicity, rollback | Preserve the required business invariants when an operation fails. |
+| Concurrent updates | Isolation, locking, lost updates | Prevent inconsistent outcomes in a controlled concurrent scenario. |
+
+Later topics may include normalization, schema migration, deadlocks, replication, partitioning, connection pooling, and backup and recovery. NoSQL, Redis, Elasticsearch, and DynamoDB may be added after the relational database foundation.
+
+Depending on the scenario, provide an interactive data-model diagram, table/data explorer, SQL editor, query results, execution plans, and before/after comparisons.
+
+Use a browser-compatible SQL engine for real SQL execution where feasible. Declare which SQL dialect is used. Do not present simulated query costs, timings, concurrency behavior, or engine-specific features as measurements from a real production database.
+
+## Cybersecurity Lab
+
+Focus initially on application and cloud security from a software engineer's perspective. The goal is to recognize, understand, and fix security weaknesses, not to attack external systems.
+
+Suggested initial scenario sequence, subject to refinement:
+
+| Scenario | Concepts to learn | Example completion criteria |
+| --- | --- | --- |
+| Customer can see another customer's invoice | Authentication vs. authorization, object ownership, access control | Authorized users retain access; unauthorized users cannot access other customers' data. |
+| Unsafe database search | Untrusted input, SQL injection, parameterized queries | Legitimate input works and security regression checks pass. |
+| Unsafe comment rendering | Cross-site scripting, output encoding | User-generated content is rendered safely without breaking legitimate content. |
+| Incorrect token validation | Sessions, JWT, signature and claim validation | Accept valid sessions and reject invalid or expired tokens. |
+| Leaked application credential | Secret management, credential rotation | Remove exposed credentials and demonstrate the correct remediation in the simulated environment. |
+| Overly permissive service access | IAM, least privilege | Required actions still work while unnecessary access is denied. |
+
+Later topics may include CSRF, OAuth 2.0 and OpenID Connect, tenant isolation, dependency security, network security, incident investigation, and AI application security.
+
+Depending on the scenario, provide an interactive system or request-flow diagram, source code, access policies, mock application logs, request and response inspection, and security test results.
+
+Use only self-contained, controlled educational environments, synthetic credentials, and fictional data. Do not send learner-supplied requests to arbitrary external targets. Keep intentionally vulnerable examples isolated from the main application and other browser data. GitHub Pages must remain a static learning host, not an intentionally vulnerable public backend.
+
+## Solution validation
+
+- Prefer deterministic, executable checks over exact string matching or AI-based grading.
+- Evaluate behavior and acceptance criteria rather than insisting on one predetermined implementation.
+- Support multiple valid solutions when they satisfy the same requirements.
+- Include positive cases, negative cases, and relevant edge cases. A security fix must preserve intended functionality as well as preventing unauthorized behavior.
+- For performance tasks, use reproducible indicators rather than unreliable absolute timing thresholds on different devices.
+- Give specific, understandable feedback for failed checks and identify the remaining problem without automatically revealing the solution.
+- Every scenario should have reproducible initial data, a reset mechanism, and automated tests covering its initial failure and at least one valid resolution.
+- All client-side content and test fixtures are inspectable. Do not claim that public browser-based tests provide secret or tamper-proof assessment.
+
+## Shared platform and deployment
+
+The two labs should share navigation, scenario progression, a consistent workbench, contextual learning assistance, and result presentation. Each lab may provide its own specialized interactive views and evaluation logic.
+
+Use a static deployment compatible with the repository's GitHub Pages URL, including direct navigation and asset loading. Store progress locally in the browser if persistence is needed; no server-side storage is required for the initial version.
+
+The precise frontend framework, browser execution libraries, and repository structure are implementation decisions. Select them based on correctness, maintainability, isolation, and GitHub Pages compatibility.
+
+## Delivery approach
+
+1. Build the minimum shared learning experience and one complete Database Lab scenario.
+2. Add one complete Cybersecurity Lab scenario using the same learning flow, with the appropriate specialized views.
+3. Validate that both scenarios work on GitHub Pages, including definitions, hints, solution editing, verification, and reset.
+4. Expand the initial scenario catalogue in small, testable iterations.
+
+Prioritize technically correct, understandable, realistic, and genuinely interactive learning experiences over the number of scenarios or features.
+
+The first release is successful when a learner with no prior knowledge of the selected topics can understand the supplied evidence, learn the necessary concepts in context, implement a solution, and verify the outcome directly in a browser.
