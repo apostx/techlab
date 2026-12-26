@@ -15,7 +15,7 @@ Build two independently usable learning modules in a single repository:
 
 Develop and test the modules incrementally. Establish a complete, usable learning experience with a small number of high-quality scenarios before expanding the scenario catalogue.
 
-The shared platform should support additional modules in the future, such as Distributed Systems, Kubernetes, Terraform, and AI Engineering. Future modules must not delay or complicate the first two.
+The shared platform should support additional modules in the future, such as Distributed Systems, Kubernetes, Terraform, AI Engineering, and broader system migration scenarios. Future modules must not delay or complicate the first two.
 
 ## Core requirements
 
@@ -86,12 +86,27 @@ Suggested initial scenario sequence, subject to refinement:
 | Duplicate customer or order records | Unique constraints, data integrity | Prevent unwanted duplicates without rejecting legitimate records. |
 | Inconsistent account balance | Transactions, atomicity, rollback | Preserve the required business invariants when an operation fails. |
 | Concurrent updates | Isolation, locking, lost updates | Prevent inconsistent outcomes in a controlled concurrent scenario. |
+| Evolve a database schema used by a running application | Schema migration, backfill, backward compatibility | Preserve existing records and application functionality throughout the modeled migration; verify the final schema and data. |
+| Consolidate legacy customer records | Data mapping, transformation, deduplication, reconciliation | Migrate the supplied records without unintended loss or duplication; report rejected or unresolved records. |
 
-Later topics may include normalization, schema migration, deadlocks, replication, partitioning, connection pooling, and backup and recovery. NoSQL, Redis, Elasticsearch, and DynamoDB may be added after the relational database foundation.
+Later topics may include normalization, deadlocks, replication, partitioning, connection pooling, and backup and recovery. NoSQL, Redis, Elasticsearch, and DynamoDB may be added after the relational database foundation.
 
 Depending on the scenario, provide an interactive data-model diagram, table/data explorer, SQL editor, query results, execution plans, and before/after comparisons.
 
 Use a browser-compatible SQL engine for real SQL execution where feasible. Declare which SQL dialect is used. Do not present simulated query costs, timings, concurrency behavior, or engine-specific features as measurements from a real production database.
+
+### Migration exercises
+
+Treat migration as a practical scenario category, initially within Database Lab. Start with simple schema changes and data migration, then increase complexity through realistic multi-step changes and failure cases.
+
+- Visualize the source and target schemas, existing records, field mappings, and dependencies between application versions and database versions.
+- Let learners implement migration scripts or mapping rules, execute them in the controlled environment, and inspect intermediate and final states.
+- Cover data preservation, validation, reconciliation, backfills, and safe handling of missing, invalid, or duplicate data.
+- Introduce backward-compatible changes, staged deployment, expand-and-contract migrations, rollback or forward recovery, and safe retry behavior as the scenarios become more advanced.
+- Verify business invariants, not just row counts. Where relevant, test application compatibility during the transition and behavior after a failed or repeated migration.
+- Use deterministic fixtures and clearly labeled simulations for production concerns such as live traffic, downtime, and multi-system cutover.
+
+Future cross-module exercises may cover database-engine migrations, legacy authentication migration, monolith-to-service migration, or cloud/on-premises migration. These should remain optional extensions and must not require a live production environment.
 
 ## Cybersecurity Lab
 
