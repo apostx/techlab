@@ -1,0 +1,25 @@
+.word {
+  padding: 0;
+  border: 0;
+  border-bottom: 2px dotted currentColor;
+  background: none;
+  color: inherit;
+  font-weight: 600;
+  text-align: inherit;
+}
+.card {
+  position: absolute;
+  inset: auto;
+  width: min(380px, calc(100vw - 24px));
+  margin: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--action);
+  border-radius: 10px;
+  background: var(--sheet);
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+.card:popover-open { display: grid; gap: 6px; }
+.example { padding: 8px 10px; border-radius: 6px; background: var(--tint); white-space: pre-wrap; overflow-wrap: anywhere; }

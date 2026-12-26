@@ -1,0 +1,41 @@
+.map { padding-bottom: 28px; }
+.sheet { background: var(--sheet); color: var(--ink); }
+.work { display: grid; gap: 32px 48px; padding-block: 24px 36px; }
+.work > * { min-width: 0; }
+
+.query { display: grid; gap: 14px; align-content: start; }
+.query > * { min-width: 0; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.files { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.files button { min-height: 44px; padding: 0; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--ink-soft); font-family: var(--mono); font-weight: 600; }
+.files button:hover { color: var(--action); }
+.files button[aria-pressed='true'] { border-color: var(--action); color: var(--ink); }
+.error { margin-top: 12px; display: grid; gap: 2px; color: var(--problem); font-weight: 600; overflow-wrap: anywhere; }
+.error span { color: var(--ink-soft); font-weight: 400; }
+.result summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--action); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.side { display: grid; gap: 16px; align-content: start; }
+
+@media (min-width: 720px) {
+  .work { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .query { grid-column: 1 / -1; }
+}
+@media (min-width: 1100px) {
+  .work { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr) minmax(0, 0.8fr); }
+  .query { grid-column: auto; }
+}
+
+.explanation { padding-block: 44px 52px; background: var(--field-deep); }
+.explanation:focus { outline: none; }
+.explanation h2 { margin-bottom: 28px; font-size: clamp(1.6rem, 2.6vw, 2.2rem); font-weight: 800; line-height: 1.15; }
+.explanation h3 { margin-bottom: 6px; font-size: 1.19rem; font-weight: 700; }
+.recap h4 { margin: 0; font-size: 1rem; font-weight: 700; }
+.causes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 28px 64px; }
+.causes p { max-width: 66ch; }
+.causes p + p { margin-top: 8px; }
+.recap p { margin-top: 4px; }
+.recap { margin-top: 40px; padding: 28px clamp(20px, 3vw, 36px); border-radius: 10px; background: var(--sheet); color: var(--ink); }
+.recap > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 20px 64px; }
+.recap p { max-width: 66ch; }
+
+.footer { padding-block: 24px 32px; color: var(--on-field-soft); }
+.footer p { font-size: 0.95rem; }

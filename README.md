@@ -158,3 +158,31 @@ The precise frontend framework, browser execution libraries, and repository stru
 Prioritize technically correct, understandable, realistic, and genuinely interactive learning experiences over the number of scenarios or features.
 
 The first release is successful when a learner with no prior knowledge of the selected topics can understand the supplied evidence, learn the necessary concepts in context, implement a solution, and verify the outcome directly in a browser.
+
+## Development
+
+The application is a static site built with React, TypeScript and Vite. It needs Node.js 22 or later.
+
+```bash
+npm install
+npm run dev
+```
+
+| Command | Purpose |
+| --- | --- |
+| `npm test` | Unit tests for the SQL engine, the scenario checks and saved progress |
+| `npm run build` | Type check and production build in `dist/` |
+| `npm run e2e` | Browser tests against the production build, on desktop and phone sizes. Run `npm run build` first. |
+
+### Structure
+
+- `src/platform/`: everything the labs share, such as the catalogue, the glossary, progress in `localStorage`, hints and check results.
+- `src/labs/<lab>/`: views and engines of one lab. Database Lab runs learner queries in SQLite ([sql.js](https://github.com/sql-js/sql.js)) in a web worker, with a time limit.
+- `src/labs/<lab>/scenarios/<scenario>/`: one scenario with its data, checks, texts and tests. Checks evaluate the result of a solution, never its text.
+- `src/styles/tokens.css`: the complete colour scheme.
+
+To add a scenario, create its folder and add a `load` function to its entry in `src/platform/catalogue.ts`. Entries without `load` appear as planned.
+
+### Deployment
+
+`.github/workflows/pages.yml` tests every pull request and deploys `main` to GitHub Pages. This needs one setting in the repository: **Settings > Pages > Source: GitHub Actions**.

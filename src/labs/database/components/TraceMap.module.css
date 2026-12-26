@@ -1,0 +1,54 @@
+.map { position: relative; display: grid; gap: 20px; font-family: var(--mono); font-size: 0.94rem; font-variant-numeric: tabular-nums; }
+/* The tracks match EDGE in traceLines.ts. */
+.map[data-wide='true'] { grid-template-columns: 33% 20% 31%; column-gap: 8%; align-items: start; }
+@media (min-width: 720px) {
+  .map[data-wide='false'] { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; align-items: start; }
+  .map[data-wide='false'] > :first-child { grid-row: span 2; }
+}
+
+.card { min-width: 0; border-radius: 10px; background: var(--sheet); color: var(--ink); overflow: hidden; }
+.card ul { list-style: none; }
+.head { height: var(--head); background: var(--tint-strong); }
+.head > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 48px; padding-inline: 16px; }
+.head h2 { font-size: 1rem; font-weight: 600; }
+.head > div:first-child span { font-family: var(--font); text-align: right; line-height: 1.2; }
+.columns { display: grid; column-gap: 10px; align-items: start; height: calc(var(--head) - 48px); padding: 4px 16px 0; color: var(--ink-soft); }
+
+.row {
+  display: grid;
+  column-gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: var(--row);
+  padding: 0 16px;
+  border: 0;
+  border-top: 1px solid var(--tint-strong);
+  background: var(--sheet);
+  color: inherit;
+  text-align: left;
+}
+.map[data-wide='true'] .row { height: var(--row); }
+.row > span:not(:global(.hidden)), .columns > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row i { color: var(--ink-soft); }
+button.row:hover { background: var(--tint); }
+button.row:focus-visible { outline-offset: -3px; }
+.row[aria-pressed='true'], .row[aria-pressed='true']:hover, .row[data-on='true'] { background: var(--trace-tint); font-weight: 600; }
+.row[aria-pressed='true'] i, .row[data-on='true'] i { color: inherit; }
+.gap { height: var(--row); border-top: 1px solid var(--tint-strong); background: var(--tint); }
+.message { padding: 16px; font-family: var(--font); font-size: 1rem; }
+
+.middle { display: grid; gap: 28px; align-content: start; }
+.trace { display: grid; gap: 4px; min-height: 148px; align-content: start; padding: 16px; border: 1px solid var(--field-line); border-radius: 10px; background: var(--field-deep); color: var(--on-field); font-family: var(--font); font-size: 1rem; line-height: 1.4; }
+.inlineTrace { padding: 10px 16px 14px; background: var(--trace-tint); font-family: var(--font); font-size: 1rem; }
+
+/* The lines lie under the cards. */
+.lines { position: absolute; inset: 0; pointer-events: none; }
+.card, .trace { position: relative; }
+.lines path, .lines circle { fill: none; stroke: var(--trail); stroke-width: 4; stroke-linecap: round; }
+.lines circle { fill: var(--field); }
+.lines path[data-dotted='true'] { stroke-dasharray: 1 11; }
+.lines [data-current='true'] path, .lines [data-current='true'] circle { stroke: var(--trace); }
+.lines [data-current='true'] path { stroke-width: 6; }
+.lines [data-current='true'] path[data-dotted='false'] { stroke-dasharray: 1; animation: draw 0.35s ease-out; }
+.lines [data-current='true'] path[data-dotted='false'] + path { animation-delay: 0.25s; animation-fill-mode: backwards; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

@@ -1,0 +1,46 @@
+import type { Lab, ScenarioSummary } from './types';
+
+export const LABS: Lab[] = [
+  {
+    id: 'database',
+    title: 'Database Lab',
+    scenarios: [
+      {
+        id: 'missing-orders',
+        title: 'Missing orders in a report',
+        concepts: 'Tables, primary and foreign keys, JOINs',
+        load: () => import('../labs/database/scenarios/missing-orders/MissingOrders'),
+      },
+      { id: 'sales-totals', title: 'Incorrect sales totals', concepts: 'Aggregation, grouping, duplicate rows' },
+      { id: 'slow-order-history', title: 'Slow order history API', concepts: 'Indexes, query execution plans, filtering and sorting' },
+      { id: 'duplicate-records', title: 'Duplicate customer or order records', concepts: 'Unique constraints, data integrity' },
+      { id: 'account-balance', title: 'Inconsistent account balance', concepts: 'Transactions, atomicity, rollback' },
+      { id: 'concurrent-updates', title: 'Concurrent updates', concepts: 'Isolation, locking, lost updates' },
+    ],
+    branch: {
+      title: 'Migration exercises',
+      scenarios: [
+        { id: 'evolve-schema', title: 'Evolve a database schema used by a running application', concepts: 'Schema migration, backfill, backward compatibility' },
+        { id: 'legacy-customers', title: 'Consolidate legacy customer records', concepts: 'Data mapping, transformation, deduplication, reconciliation' },
+      ],
+    },
+  },
+  {
+    id: 'security',
+    title: 'Cybersecurity Lab',
+    scenarios: [
+      { id: 'invoice-access', title: 'Customer can see another customer’s invoice', concepts: 'Authentication and authorization, object ownership, access control' },
+      { id: 'unsafe-search', title: 'Unsafe database search', concepts: 'Untrusted input, SQL injection, parameterized queries' },
+      { id: 'unsafe-comments', title: 'Unsafe comment rendering', concepts: 'Cross-site scripting, output encoding' },
+      { id: 'token-validation', title: 'Incorrect token validation', concepts: 'Sessions, JWT, signature and claim validation' },
+      { id: 'leaked-credential', title: 'Leaked application credential', concepts: 'Secret management, credential rotation' },
+      { id: 'service-access', title: 'Overly permissive service access', concepts: 'IAM, least privilege' },
+    ],
+  },
+];
+
+export const allScenarios = (lab: Lab): ScenarioSummary[] => [...lab.scenarios, ...(lab.branch?.scenarios ?? [])];
+
+export const scenarioPath = (lab: Lab, scenario: ScenarioSummary) => `/${lab.id}/${scenario.id}`;
+
+export const progressKey = (lab: Lab, scenario: ScenarioSummary) => `${lab.id}/${scenario.id}`;

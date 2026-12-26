@@ -1,0 +1,6 @@
+.editor { min-height: 184px; border-radius: 10px; background: var(--tint); }
+.editor :global(.cm-editor) { min-height: inherit; border-radius: inherit; }
+.editor :global(.cm-editor.cm-focused) { outline: 2px solid var(--action); }
+.editor :global(.cm-scroller) { font-family: var(--mono); font-size: 1rem; line-height: 1.75; }
+.editor :global(.cm-content) { padding: 18px 0; color: var(--ink); caret-color: var(--ink); }
+.editor :global(.cm-line) { padding: 0 20px; }

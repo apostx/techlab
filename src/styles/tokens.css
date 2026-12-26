@@ -1,0 +1,43 @@
+/* The whole colour scheme. Components use only these names, never fixed colours. */
+:root {
+  /* The coloured field behind the map */
+  --field: #1d3fb0;
+  --field-deep: #142f8c;
+  --field-line: #6f8ae6;
+  --on-field: #ffffff;
+  --on-field-soft: #d5defc;
+
+  /* White sheets on the field */
+  --sheet: #ffffff;
+  --tint: #eef2ff;
+  --tint-strong: #dfe6fd;
+  --ink: #111a3a;
+  --ink-soft: #4d5779;
+
+  /* Actions and results */
+  --action: #1d3fb0;
+  --action-hover: #142f8c;
+  --on-action: #ffffff;
+  --problem: #a62a00;
+  --problem-mark: #e8662a;
+  --waiting-mark: #a3adcb;
+
+  /* The traced path */
+  --trace: #ff9a52;
+  --trace-tint: #ffd9bf;
+  --trail: #8ea5ef;
+
+  /* Lines on the home page */
+  --line-database: #ff9a52;
+  --line-security: #bfe3ff;
+
+  /* Code */
+  --code-keyword: #1d3fb0;
+  --code-value: #a03c00;
+  --code-comment: #5a6485;
+
+  --font: 'Overpass', 'Trebuchet MS', sans-serif;
+  --mono: 'Overpass Mono', Menlo, Consolas, monospace;
+  --page: 1408px;
+  --gutter: clamp(16px, 2vw, 24px);
+}

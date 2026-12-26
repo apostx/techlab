@@ -1,0 +1,16 @@
+.terms { display: grid; gap: 12px; }
+.names { display: flex; flex-wrap: wrap; gap: 8px 10px; }
+.names button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--action);
+  border-radius: 22px;
+  background: var(--sheet);
+  color: var(--action);
+  font-weight: 600;
+}
+.names button:hover { background: var(--tint-strong); }
+.names button[aria-pressed='true'] { background: var(--action); color: var(--on-action); }
+.text { max-width: 70ch; display: grid; gap: 4px; }
+.text summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--action); font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.text pre { margin: 10px 0 0; padding: 12px 16px; border-radius: 8px; background: var(--tint); white-space: pre-wrap; overflow-wrap: anywhere; }
