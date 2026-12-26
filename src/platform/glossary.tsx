@@ -39,6 +39,36 @@ export const GLOSSARY = {
     short: 'A function that returns the first of its arguments that is not NULL. With a column and a fixed text, it returns the column value if there is one, and the text if there is not.',
     example: "COALESCE(c.name, 'Guest')",
   },
+  session: {
+    name: 'Session',
+    short: 'Links the requests of one browser to a user who signed in. After the sign-in, the server stores a session with the id of the user. It sends the session id to the browser in a cookie, and the browser sends this cookie with every later request.',
+    more: 'The server ends a session by deleting it. A person who copies the session id of another user can send requests as that user. That is why session ids are long, random and secret.',
+  },
+  middleware: {
+    name: 'Middleware',
+    short: 'A function that runs before the function that answers the request. It can add data to the request and call next() to pass it on. It can also send an answer itself, and then the later functions do not run.',
+    example: "app.get('/orders', requireSignIn, listOrders)",
+  },
+  authentication: {
+    name: 'Authentication',
+    short: 'Finds out who sends a request. A server can do this by reading the session id from the cookie and looking up the user of this session. The result is an identity, for example user 7.',
+    more: 'A password, a passkey or a one-time code proves this identity when the user signs in.',
+  },
+  authorization: {
+    name: 'Authorization',
+    short: 'Decides whether a user may perform one action on one object, for example whether user 7 may read order 1044.',
+    more: 'The decision can use the role of the user, the owner of the object, or both. The rules together are called the access policy.',
+  },
+  ownership: {
+    name: 'Object ownership',
+    short: 'The link between an object and the user or company that it belongs to. In a database, it is often a column: an invoice row stores the id of its customer in customerId.',
+    more: 'The owner can be a group. If the owner is a company, all users of this company share its objects.',
+  },
+  refusalCodes: {
+    name: 'Status 401, 403, 404',
+    short: 'Three HTTP status codes that a server sends when it does not return the requested object. 401: the server does not know who sent the request, so the user has to sign in. 403: the server knows the user, but this user may not perform the action. 404: there is no object at this address.',
+    more: 'Some servers also send 404 for an object that exists when the user may not see it. The answer then does not reveal that the object exists.',
+  },
 } satisfies Record<string, GlossaryEntry>;
 
 export type TermId = keyof typeof GLOSSARY;

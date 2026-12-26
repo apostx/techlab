@@ -12,7 +12,7 @@ export function Hints({ hints, shown, onShowNext }: Props) {
   return (
     <section className={styles.hints} aria-labelledby="hints-title">
       <h2 id="hints-title">Hints</h2>
-      {shown === 0 && <p>Try the map and the query first. If you do not know how to go on, start with a small clue.</p>}
+      {shown === 0 && <p>Try the map and the files first. If you do not know how to go on, start with a small clue.</p>}
       <ol aria-live="polite">
         {hints.slice(0, shown).map((hint) => (
           <li key={hint.name}>

@@ -1,16 +1,15 @@
 import type { CheckResult } from '../types';
+import { passed } from '../useScenario';
 import styles from './CheckList.module.css';
 
-export const passed = (checks: CheckResult[]) => checks.filter((check) => check.status === 'pass').length;
-
-export function CheckList({ checks, stale }: { checks: CheckResult[]; stale: boolean }) {
+export function CheckList({ checks, staleMessage }: { checks: CheckResult[]; staleMessage?: string }) {
   return (
     <section className={styles.checks} aria-labelledby="checks-title">
       <div className={styles.head}>
         <h2 id="checks-title">Checks</h2>
         <strong role="status">{checks.length > 0 && `${passed(checks)} of ${checks.length} pass`}</strong>
       </div>
-      {stale && <p className={styles.stale}>You changed the query. Run it to update the checks.</p>}
+      {staleMessage && <p className={styles.stale}>{staleMessage}</p>}
       <ul>
         {checks.map((check) => (
           <li key={check.id} data-status={check.status}>

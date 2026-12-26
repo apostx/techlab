@@ -29,7 +29,12 @@ export const LABS: Lab[] = [
     id: 'security',
     title: 'Cybersecurity Lab',
     scenarios: [
-      { id: 'invoice-access', title: 'Customer can see another customer’s invoice', concepts: 'Authentication and authorization, object ownership, access control' },
+      {
+        id: 'invoice-access',
+        title: 'Customer can see another customer’s invoice',
+        concepts: 'Authentication and authorization, object ownership, access control',
+        load: () => import('../labs/security/scenarios/invoice-access/InvoiceAccess'),
+      },
       { id: 'unsafe-search', title: 'Unsafe database search', concepts: 'Untrusted input, SQL injection, parameterized queries' },
       { id: 'unsafe-comments', title: 'Unsafe comment rendering', concepts: 'Cross-site scripting, output encoding' },
       { id: 'token-validation', title: 'Incorrect token validation', concepts: 'Sessions, JWT, signature and claim validation' },

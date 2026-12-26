@@ -3,8 +3,8 @@
 .work { display: grid; gap: 32px 48px; padding-block: 24px 36px; }
 .work > * { min-width: 0; }
 
-.query { display: grid; gap: 14px; align-content: start; }
-.query > * { min-width: 0; }
+.solution { display: grid; gap: 14px; align-content: start; }
+.solution > * { min-width: 0; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .files { display: flex; flex-wrap: wrap; gap: 0 20px; }
 .files button { min-height: 44px; padding: 0; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--ink-soft); font-family: var(--mono); font-weight: 600; }
@@ -12,16 +12,20 @@
 .files button[aria-pressed='true'] { border-color: var(--action); color: var(--ink); }
 .error { margin-top: 12px; display: grid; gap: 2px; color: var(--problem); font-weight: 600; overflow-wrap: anywhere; }
 .error span { color: var(--ink-soft); font-weight: 400; }
-.result summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--action); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.inspector summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--action); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.inspector pre { margin: 0; padding: 16px 20px; border-radius: 10px; background: var(--tint); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.94rem; }
 .side { display: grid; gap: 16px; align-content: start; }
 
 @media (min-width: 720px) {
   .work { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .query { grid-column: 1 / -1; }
+  .solution, .inspection { grid-column: 1 / -1; }
 }
-@media (min-width: 1100px) {
+@media (min-width: 1240px) {
   .work { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr) minmax(0, 0.8fr); }
-  .query { grid-column: auto; }
+  /* The inspection fills the space below the checks and hints. */
+  .work { grid-template-rows: auto 1fr; }
+  .solution { grid-column: auto; grid-row: 1 / span 2; }
+  .inspection { grid-column: 2 / -1; grid-row: 2; }
 }
 
 .explanation { padding-block: 44px 52px; background: var(--field-deep); }

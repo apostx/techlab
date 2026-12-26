@@ -64,16 +64,13 @@ export function Explanation() {
 export function InterviewRecap() {
   return (
     <>
-      <h3>In an interview</h3>
       <div>
-        <div>
-          <h4>What is the difference between INNER JOIN and LEFT JOIN?</h4>
-          <p>INNER JOIN returns only pairs of rows that meet the condition. LEFT JOIN also returns the rows of the left table that have no partner, with NULL in the columns of the right table. I use LEFT JOIN when the left table must stay complete, for example in a report that has to contain every order.</p>
-        </div>
-        <div>
-          <h4>Why can a LEFT JOIN still lose rows?</h4>
-          <p>The database applies WHERE to the joined rows. A comparison with a column of the right table is not true for the NULL values that LEFT JOIN added, so WHERE removes those rows. The same comparison after ON keeps them.</p>
-        </div>
+        <h4>What is the difference between INNER JOIN and LEFT JOIN?</h4>
+        <p>INNER JOIN returns only pairs of rows that meet the condition. LEFT JOIN also returns the rows of the left table that have no partner, with NULL in the columns of the right table. I use LEFT JOIN when the left table must stay complete, for example in a report that has to contain every order.</p>
+      </div>
+      <div>
+        <h4>Why can a LEFT JOIN still lose rows?</h4>
+        <p>The database applies WHERE to the joined rows. A comparison with a column of the right table is not true for the NULL values that LEFT JOIN added, so WHERE removes those rows. The same comparison after ON keeps them.</p>
       </div>
     </>
   );

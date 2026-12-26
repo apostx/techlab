@@ -1,0 +1,7 @@
+.exchange { display: grid; gap: 12px 20px; }
+.exchange > div { display: grid; grid-template-rows: auto 1fr; min-width: 0; }
+.exchange h3 { margin-bottom: 4px; font-size: 1rem; font-weight: 700; }
+@media (min-width: 720px) {
+  .exchange { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .output { grid-column: 1 / -1; }
+}

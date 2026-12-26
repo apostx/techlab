@@ -170,14 +170,16 @@ npm run dev
 
 | Command | Purpose |
 | --- | --- |
-| `npm test` | Unit tests for the SQL engine, the scenario checks and saved progress |
+| `npm test` | Unit tests for the engines, the scenario checks and saved progress |
 | `npm run build` | Type check and production build in `dist/` |
 | `npm run e2e` | Browser tests against the production build, on desktop and phone sizes. Run `npm run build` first. |
 
 ### Structure
 
-- `src/platform/`: everything the labs share, such as the catalogue, the glossary, progress in `localStorage`, hints and check results.
-- `src/labs/<lab>/`: views and engines of one lab. Database Lab runs learner queries in SQLite ([sql.js](https://github.com/sql-js/sql.js)) in a web worker, with a time limit.
+- `src/platform/`: everything the labs share, such as the catalogue, the glossary, progress in `localStorage`, the workbench (`components/Workbench.tsx`) and the course of a scenario (`useScenario.ts`).
+- `src/labs/<lab>/`: views and engines of one lab. Both engines run in a web worker with a time limit.
+  - Database Lab runs learner queries in SQLite ([sql.js](https://github.com/sql-js/sql.js)).
+  - Cybersecurity Lab runs learner code in [QuickJS](https://github.com/justjake/quickjs-emscripten), a JavaScript engine compiled to WebAssembly. The code sees a small model of an Express server (`engine/serverFiles.ts`). It gets no function of the browser, so it cannot reach the network, the page or `localStorage`.
 - `src/labs/<lab>/scenarios/<scenario>/`: one scenario with its data, checks, texts and tests. Checks evaluate the result of a solution, never its text.
 - `src/styles/tokens.css`: the complete colour scheme.
 

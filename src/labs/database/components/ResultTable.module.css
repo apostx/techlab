@@ -1,5 +1,5 @@
 .scroll { max-height: 380px; overflow: auto; border: 1px solid var(--tint-strong); border-radius: 10px; }
-.scroll table { width: 100%; border-collapse: separate; border-spacing: 0; font-family: var(--mono); font-size: 0.94rem; font-variant-numeric: tabular-nums; }
+.scroll table { width: 100%; border-collapse: separate; border-spacing: 0; font-family: var(--mono); font-size: 0.94rem; font-variant: tabular-nums no-common-ligatures no-contextual; }
 .scroll th { position: sticky; top: 0; padding: 9px 16px; background: var(--tint-strong); font-weight: 600; text-align: left; white-space: nowrap; }
 .scroll td { padding: 8px 16px; border-top: 1px solid var(--tint-strong); }
 .scroll i { color: var(--ink-soft); }

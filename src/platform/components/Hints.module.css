@@ -7,3 +7,4 @@
 .hints li ol { gap: 8px; padding-left: 1.3em; list-style: decimal; }
 .hints li li { display: list-item; }
 .hints code { overflow-wrap: anywhere; }
+.hints pre { margin: 8px 0; padding: 12px 14px; border-radius: 10px; background: var(--tint); font-size: 0.88rem; white-space: pre-wrap; overflow-wrap: anywhere; }

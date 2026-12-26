@@ -12,6 +12,11 @@ export interface SourceRow extends MapRow {
   ref: number | null;
 }
 
+export interface OutputRow extends MapRow {
+  /** The row is an answer without the data, such as a refusal. */
+  notice?: boolean;
+}
+
 interface MapTable<Row> {
   title: string;
   columns: string[];
@@ -23,7 +28,7 @@ interface MapTable<Row> {
 interface Props {
   source: MapTable<SourceRow> & { instruction: string; rowLabel: string };
   lookup: MapTable<MapRow>;
-  output: MapTable<MapRow> & {
+  output: MapTable<OutputRow> & {
     summary: string;
     /** Shown in place of the rows, for example while loading. */
     message?: ReactNode;
@@ -39,7 +44,7 @@ const WIDE = 1080;
 const TRAIL_LENGTH = 3;
 
 /**
- * Follows one row from a source table, through the table it points to, into a query result.
+ * Follows one row from a source table, through the table it points to, into the output.
  * Lines appear only for rows that the learner selects, so the map never points at the problem by itself.
  */
 export function TraceMap({ source, lookup, output, selected, onSelect, trace }: Props) {
@@ -71,7 +76,9 @@ export function TraceMap({ source, lookup, output, selected, onSelect, trace }: 
     const row = source.rows.findIndex((candidate) => candidate.key === key);
     if (row < 0) return [];
     const target = lookup.rows.findIndex((candidate) => candidate.key === source.rows[row]!.ref);
-    return [{ key, current: key === selected, ...traceLines({ width, row, target: target < 0 ? null : target, arrives: outputRows.has(key) }) }];
+    const result = outputRows.get(key);
+    const arrival = !result ? 'nothing' : result.notice ? 'notice' : 'data';
+    return [{ key, current: key === selected, ...traceLines({ width, row, target: target < 0 ? null : target, arrival }) }];
   });
 
   const size = { '--head': `${HEAD}px`, '--row': `${ROW}px` } as CSSProperties;
@@ -81,7 +88,7 @@ export function TraceMap({ source, lookup, output, selected, onSelect, trace }: 
       {wide && (
         <svg className={styles.lines} aria-hidden="true" width={width} height={HEAD + ROW * source.rows.length}>
           {lines.map((line) => (
-            <g key={`${line.key}-${line.current}-${line.paths.length}`} data-current={line.current}>
+            <g key={`${line.key}-${line.current}-${line.paths.map((path) => path.dotted)}`} data-current={line.current}>
               {line.paths.map((path) => <path key={path.d} d={path.d} data-dotted={path.dotted} pathLength={path.dotted ? undefined : 1} />)}
               {line.end && <circle cx={line.end.x} cy={line.end.y} r="7" />}
             </g>
@@ -89,7 +96,7 @@ export function TraceMap({ source, lookup, output, selected, onSelect, trace }: 
         </svg>
       )}
 
-      <section className={styles.card} aria-label={`Table ${source.title}`}>
+      <section className={styles.card} aria-label={source.title}>
         <Head title={source.title} note={source.instruction} table={source} />
         <ul>
           {source.rows.map((row) => (
@@ -105,7 +112,7 @@ export function TraceMap({ source, lookup, output, selected, onSelect, trace }: 
       </section>
 
       <div className={styles.middle}>
-        <section className={styles.card} aria-label={`Table ${lookup.title}`}>
+        <section className={styles.card} aria-label={lookup.title}>
           <Head title={lookup.title} table={lookup} />
           <ul>
             {lookup.rows.map((row) => (
@@ -129,7 +136,7 @@ export function TraceMap({ source, lookup, output, selected, onSelect, trace }: 
           <div className={styles.message}>{output.message}</div>
         ) : (
           <ul>
-            {/* Each result row stands next to its source row. A gap means that the source row did not arrive. */}
+            {/* Each output row stands next to its source row. A gap means that the source row did not arrive. */}
             {source.rows.map(({ key }) => {
               const row = outputRows.get(key);
               if (!row) return wide && <li key={key} className={styles.gap} aria-hidden="true" />;

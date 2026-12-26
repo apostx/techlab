@@ -1,14 +1,13 @@
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
-import { SQLite, sql } from '@codemirror/lang-sql';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
-import { EditorState } from '@codemirror/state';
-import { EditorView, highlightSpecialChars, keymap } from '@codemirror/view';
+import { EditorState, type Extension } from '@codemirror/state';
+import { EditorView, highlightSpecialChars, keymap, lineNumbers } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
 import { useEffect, useRef } from 'react';
-import styles from './SqlEditor.module.css';
+import styles from './CodeEditor.module.css';
 
 const colours = HighlightStyle.define([
-  { tag: [tags.keyword, tags.operatorKeyword], color: 'var(--code-keyword)', fontWeight: '600' },
+  { tag: [tags.keyword, tags.operatorKeyword, tags.controlKeyword, tags.definitionKeyword, tags.moduleKeyword], color: 'var(--code-keyword)', fontWeight: '600' },
   { tag: [tags.string, tags.number], color: 'var(--code-value)' },
   { tag: tags.comment, color: 'var(--code-comment)' },
 ]);
@@ -16,12 +15,14 @@ const colours = HighlightStyle.define([
 interface Props {
   value: string;
   label: string;
+  /** Must be the same object in every render. */
+  language?: Extension;
   onChange?: (value: string) => void;
   onRun?: () => void;
   readOnly?: boolean;
 }
 
-export function SqlEditor({ value, label, onChange, onRun, readOnly = false }: Props) {
+export function CodeEditor({ value, label, language, onChange, onRun, readOnly = false }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView>(null);
   // The editor is created once, so its handlers read the newest props from here.
@@ -41,7 +42,8 @@ export function SqlEditor({ value, label, onChange, onRun, readOnly = false }: P
           keymap.of([{ key: 'Mod-Enter', run: () => (latest.current.onRun?.(), true) }, ...defaultKeymap, ...historyKeymap]),
           history(),
           highlightSpecialChars(),
-          sql({ dialect: SQLite }),
+          lineNumbers(),
+          language ?? [],
           syntaxHighlighting(colours),
           EditorView.lineWrapping,
           EditorState.readOnly.of(readOnly),
@@ -54,7 +56,7 @@ export function SqlEditor({ value, label, onChange, onRun, readOnly = false }: P
     });
     view.current = editor;
     return () => editor.destroy();
-  }, [label, readOnly]);
+  }, [label, language, readOnly]);
 
   // Takes over changes from outside, such as a reset.
   useEffect(() => {
