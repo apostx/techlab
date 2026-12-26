@@ -86,7 +86,7 @@ export function TraceMap({ source, lookup, output, selected, onSelect, trace }: 
   return (
     <div ref={host} className={styles.map} data-wide={wide} style={size}>
       {wide && (
-        <svg className={styles.lines} aria-hidden="true" width={width} height={HEAD + ROW * source.rows.length}>
+        <svg className={styles.lines} aria-hidden="true" height={HEAD + ROW * source.rows.length}>
           {lines.map((line) => (
             <g key={`${line.key}-${line.current}-${line.paths.map((path) => path.dotted)}`} data-current={line.current}>
               {line.paths.map((path) => <path key={path.d} d={path.d} data-dotted={path.dotted} pathLength={path.dotted ? undefined : 1} />)}

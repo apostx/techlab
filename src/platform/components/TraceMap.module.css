@@ -41,8 +41,8 @@ button.row:focus-visible { outline-offset: -3px; }
 .trace { display: grid; gap: 4px; min-height: 148px; align-content: start; padding: 16px; border: 1px solid var(--field-line); border-radius: 10px; background: var(--field-deep); color: var(--on-field); font-family: var(--font); font-size: 1rem; line-height: 1.4; }
 .inlineTrace { padding: 10px 16px 14px; background: var(--trace-tint); font-family: var(--font); font-size: 1rem; }
 
-/* The lines lie under the cards. */
-.lines { position: absolute; inset: 0; pointer-events: none; }
+/* The lines lie under the cards. After a resize they are redrawn a moment later, so the old ones must not widen the page. */
+.lines { position: absolute; inset: 0; width: 100%; pointer-events: none; }
 .card, .trace { position: relative; }
 .lines path, .lines circle { fill: none; stroke: var(--trail); stroke-width: 4; stroke-linecap: round; }
 .lines circle { fill: var(--field); }
