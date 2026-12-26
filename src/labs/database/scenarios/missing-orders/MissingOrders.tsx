@@ -3,11 +3,13 @@ import { TraceMap } from '../../../../platform/components/TraceMap';
 import { Inspector, Workbench } from '../../../../platform/components/Workbench';
 import { useScenario, type Evaluation } from '../../../../platform/useScenario';
 import { RunError } from '../../../../platform/worker/client';
+import { NotAReport, RESULT_TITLE } from '../../components/NotAReport';
 import { ResultTable } from '../../components/ResultTable';
 import { runSql } from '../../engine/client';
 import type { QueryResult } from '../../engine/run';
 import { sqlite } from '../../language';
-import { checkSolution, euros, readReport, type ReportRow } from './checks';
+import { euros } from '../../report';
+import { checkSolution, readReport, type ReportRow } from './checks';
 import { Explanation, HINTS, InterviewRecap, situation, TERMS } from './content';
 import { inWeek, SCHEMA_SQL, SECOND_DATA, setupScript, START_SQL, VISIBLE_DATA } from './data';
 
@@ -64,7 +66,7 @@ export default function MissingOrders() {
       inspector={
         output && (
           // A result that does not fit the map opens by itself.
-          <Inspector key={String(report?.ok)} title="Query result as a table" open={!report?.ok}>
+          <Inspector key={String(report?.ok)} title={RESULT_TITLE} open={!report?.ok}>
             <ResultTable result={output} />
           </Inspector>
         )
@@ -74,15 +76,6 @@ export default function MissingOrders() {
       explanation={{ title: 'The report is complete. Here is why.', body: <Explanation />, recap: <InterviewRecap /> }}
       note="Your queries run in SQLite, in this browser tab. Every run starts with new tables, so nothing you write can break the data. Kestrel Outdoor, its customers and the payment provider are invented. All test data is part of this page, so the checks help you learn. They are not an exam."
     />
-  );
-}
-
-function NotAReport({ problem }: { problem: string }) {
-  return (
-    <>
-      <p>{problem}</p>
-      <p>You find the full result under the query.</p>
-    </>
   );
 }
 

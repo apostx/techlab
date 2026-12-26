@@ -1,5 +1,6 @@
 import type { CheckResult } from '../../../../platform/types';
-import type { QueryResult, SqlOutcome, SqlValue } from '../../engine/run';
+import type { QueryResult, SqlOutcome } from '../../engine/run';
+import { asNumber, asText, cents, euros, plural, readColumns } from '../../report';
 import { inWeek, SECOND_DATA, VISIBLE_DATA, type DataSet } from './data';
 
 export interface ReportRow {
@@ -12,33 +13,17 @@ export type Report = { ok: true; rows: ReportRow[] } | { ok: false; problem: str
 
 const REPORT_COLUMNS = ['id', 'customer', 'total'] as const;
 
-export const euros = (amount: number) => `€${amount.toFixed(2)}`;
-const cents = (amount: number) => Math.round(amount * 100);
-const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
-
 /** Lists a few ids and counts the rest, so feedback stays short for any result size. */
 function listIds(ids: number[]): string {
   const shown = ids.slice(0, 5).join(', ');
   return ids.length > 5 ? `${shown} and ${ids.length - 5} more` : shown;
 }
 
-const asNumber = (value: SqlValue | undefined) => (value === null || value === undefined || value === '' ? null : Number(value));
-const asText = (value: SqlValue | undefined) => (value === null || value === undefined ? null : String(value));
-
 /** Reads a query result as a weekly report, or says why it is not one. */
 export function readReport(result: QueryResult | null): Report {
-  if (!result) return { ok: false, problem: 'The query returned no result table.' };
-  const position = (name: string) => result.columns.findIndex((column) => column.toLowerCase() === name);
-  const missing = REPORT_COLUMNS.filter((name) => position(name) < 0);
-  if (missing.length > 0) {
-    return { ok: false, problem: `The report needs the columns id, customer and total. Not in your result: ${missing.join(', ')}.` };
-  }
-  if (result.truncated) return { ok: false, problem: `The query returned more than ${result.rows.length} rows, so the checks did not run.` };
-  const [id, customer, total] = REPORT_COLUMNS.map(position) as [number, number, number];
-  return {
-    ok: true,
-    rows: result.rows.map((row) => ({ id: Number(row[id]), customer: asText(row[customer]), total: asNumber(row[total]) })),
-  };
+  const table = readColumns(result, REPORT_COLUMNS);
+  if (!table.ok) return table;
+  return { ok: true, rows: table.rows.map((row) => ({ id: Number(row.id), customer: asText(row.customer), total: asNumber(row.total) })) };
 }
 
 const TITLES = {

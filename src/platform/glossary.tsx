@@ -39,6 +39,33 @@ export const GLOSSARY = {
     short: 'A function that returns the first of its arguments that is not NULL. With a column and a fixed text, it returns the column value if there is one, and the text if there is not.',
     example: "COALESCE(c.name, 'Guest')",
   },
+  oneToMany: {
+    name: 'One-to-many relationship',
+    short: 'A row in one table can have several rows in another table that belong to it. An order can have several rows in order_items, one for each product. Each of these rows belongs to exactly one order.',
+    more: 'The foreign key is in the table on the “many” side: every row in order_items stores the id of its order in order_id.',
+  },
+  groupBy: {
+    name: 'GROUP BY',
+    short: 'Puts all rows with the same value into one group and returns one result row for each group. GROUP BY country returns one row for each country.',
+    more: 'The database first runs FROM, JOIN and WHERE. It then builds the groups from the rows that these steps produced.',
+    example: 'SELECT country, COUNT(*)\nFROM orders\nGROUP BY country',
+  },
+  aggregate: {
+    name: 'COUNT and SUM',
+    short: 'Functions that calculate one value from all rows of a group. COUNT(*) returns the number of rows. SUM(total) adds up the values in the column total.',
+    more: 'Without GROUP BY, all rows form one group. With a column name in parentheses, both functions ignore NULL: COUNT(email) counts only the rows that have an email.',
+  },
+  subquery: {
+    name: 'Subquery',
+    short: 'A query in parentheses inside another query. After FROM or JOIN, its result works like a table. It gets a short name after the parentheses, so that the outer query can use its columns.',
+    more: 'You can run a subquery alone to see its result. A WITH clause does the same job, but it stands before the main query and is easier to read when a query has several steps.',
+    example: 'SELECT p.name, s.pieces\nFROM products p\nJOIN (SELECT product_id, pieces\n      FROM stock\n      WHERE pieces < 10) s\n  ON s.product_id = p.id',
+  },
+  distinct: {
+    name: 'DISTINCT',
+    short: 'Removes repeated values. SELECT DISTINCT country returns each country once. Inside COUNT or SUM, equal values are removed before the function counts them or adds them up.',
+    example: 'SELECT COUNT(DISTINCT country)\nFROM orders',
+  },
   session: {
     name: 'Session',
     short: 'Links the requests of one browser to a user who signed in. After the sign-in, the server stores a session with the id of the user. It sends the session id to the browser in a cookie, and the browser sends this cookie with every later request.',

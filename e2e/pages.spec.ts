@@ -3,7 +3,9 @@ import { expect, test, type Page } from '@playwright/test';
 /** Width of the content beyond the screen. */
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-for (const path of ['./', '#/database/missing-orders', '#/security/invoice-access', '#/no/such-page']) {
+const SCENARIOS = ['#/database/missing-orders', '#/database/sales-totals', '#/security/invoice-access'];
+
+for (const path of ['./', ...SCENARIOS, '#/no/such-page']) {
   test(`${path} fits the screen`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -11,14 +13,30 @@ for (const path of ['./', '#/database/missing-orders', '#/security/invoice-acces
   });
 }
 
-for (const path of ['#/database/missing-orders', '#/security/invoice-access']) {
-  test(`${path} fits the screen at every width with all hints open`, async ({ page }) => {
+/** Every ResizeObserver reports once and then stays silent, so the page keeps the state right after a resize. */
+const freezeObservers = () => {
+  const Original = window.ResizeObserver;
+  window.ResizeObserver = class extends Original {
+    constructor(callback: ResizeObserverCallback) {
+      let reported = false;
+      super((entries, observer) => {
+        if (!reported) callback(entries, observer);
+        reported = true;
+      });
+    }
+  };
+};
+
+for (const path of SCENARIOS) for (const moment of ['before', 'after']) {
+  test(`${path} fits every width with all hints open, ${moment} it reacts to a resize`, async ({ page }) => {
+    if (moment === 'before') await page.addInitScript(freezeObservers);
     await page.goto(path);
     for (const hint of ['clue', 'direction', 'walkthrough']) await page.getByRole('button', { name: `Show the ${hint}` }).click();
     await page.getByRole('button', { name: /^Trace/ }).nth(1).click();
     for (const width of [320, 412, 720, 820, 1130, 1240, 1920]) {
       await page.setViewportSize({ width, height: 900 });
-      expect(await overflow(page), `at ${width} px`).toBeLessThanOrEqual(0);
+      if (moment === 'before') expect(await overflow(page), `at ${width} px`).toBeLessThanOrEqual(0);
+      else await expect.poll(() => overflow(page), { message: `at ${width} px` }).toBeLessThanOrEqual(0);
     }
   });
 }

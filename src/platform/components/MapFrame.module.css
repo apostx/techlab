@@ -1,6 +1,6 @@
 .map { position: relative; display: grid; gap: 20px; font-family: var(--mono); font-size: 0.94rem; font-variant: tabular-nums no-common-ligatures no-contextual; }
-/* The tracks match EDGE in traceLines.ts. */
-.map[data-wide='true'] { grid-template-columns: 33% 20% 31%; column-gap: 8%; align-items: start; }
+/* The tracks come from the layout that also positions the lines. */
+.map[data-wide='true'] { grid-template-columns: var(--cards); column-gap: var(--gap); align-items: start; }
 @media (min-width: 720px) {
   .map[data-wide='false'] { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; align-items: start; }
   .map[data-wide='false'] > :first-child { grid-row: span 2; }
@@ -37,8 +37,8 @@ button.row:focus-visible { outline-offset: -3px; }
 .gap { height: var(--row); border-top: 1px solid var(--tint-strong); background: var(--tint); }
 .message { padding: 16px; font-family: var(--font); font-size: 1rem; }
 
-.middle { display: grid; gap: 28px; align-content: start; }
-.trace { display: grid; gap: 4px; min-height: 148px; align-content: start; padding: 16px; border: 1px solid var(--field-line); border-radius: 10px; background: var(--field-deep); color: var(--on-field); font-family: var(--font); font-size: 1rem; line-height: 1.4; }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-content: start; min-width: 0; }
+.trace { display: grid; gap: 4px; min-height: 148px; align-content: start; padding: 16px; border: 1px solid var(--field-line); border-radius: 10px; background: var(--field-deep); color: var(--on-field); font-family: var(--font); font-size: 1rem; line-height: 1.4; overflow-wrap: anywhere; }
 .inlineTrace { padding: 10px 16px 14px; background: var(--trace-tint); font-family: var(--font); font-size: 1rem; }
 
 /* The lines lie under the cards. After a resize they are redrawn a moment later, so the old ones must not widen the page. */
@@ -50,5 +50,5 @@ button.row:focus-visible { outline-offset: -3px; }
 .lines [data-current='true'] path, .lines [data-current='true'] circle { stroke: var(--trace); }
 .lines [data-current='true'] path { stroke-width: 6; }
 .lines [data-current='true'] path[data-dotted='false'] { stroke-dasharray: 1; animation: draw 0.35s ease-out; }
-.lines [data-current='true'] path[data-dotted='false'] + path { animation-delay: 0.25s; animation-fill-mode: backwards; }
+.lines [data-current='true'] path[data-later='true'] { animation-delay: 0.25s; animation-fill-mode: backwards; }
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

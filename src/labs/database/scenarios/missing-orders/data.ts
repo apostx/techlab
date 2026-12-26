@@ -1,3 +1,5 @@
+import { quote } from '../../report';
+
 export interface Customer {
   id: number;
   name: string;
@@ -84,8 +86,6 @@ export const SECOND_DATA: DataSet = {
     { id: 2008, customerId: null, placedOn: '2026-11-09', total: 44 },
   ],
 };
-
-const quote = (value: string) => `'${value.replaceAll("'", "''")}'`;
 
 export function setupScript({ customers, orders }: DataSet): string {
   return [

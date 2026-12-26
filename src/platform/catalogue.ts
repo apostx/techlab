@@ -11,7 +11,12 @@ export const LABS: Lab[] = [
         concepts: 'Tables, primary and foreign keys, JOINs',
         load: () => import('../labs/database/scenarios/missing-orders/MissingOrders'),
       },
-      { id: 'sales-totals', title: 'Incorrect sales totals', concepts: 'Aggregation, grouping, duplicate rows' },
+      {
+        id: 'sales-totals',
+        title: 'Incorrect sales totals',
+        concepts: 'Aggregation, grouping, duplicate rows',
+        load: () => import('../labs/database/scenarios/sales-totals/SalesTotals'),
+      },
       { id: 'slow-order-history', title: 'Slow order history API', concepts: 'Indexes, query execution plans, filtering and sorting' },
       { id: 'duplicate-records', title: 'Duplicate customer or order records', concepts: 'Unique constraints, data integrity' },
       { id: 'account-balance', title: 'Inconsistent account balance', concepts: 'Transactions, atomicity, rollback' },
