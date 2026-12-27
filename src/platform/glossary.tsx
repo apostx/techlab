@@ -296,6 +296,30 @@ export const GLOSSARY = {
     name: 'BEGIN IMMEDIATE',
     short: 'Starts a transaction and takes the write lock at once. A normal BEGIN takes it only with the first statement that writes. If the transaction has read data before, and somebody else has changed the database since then, SQLite refuses to write.',
   },
+  rollingRelease: {
+    name: 'Rolling release',
+    short: 'A new version of an app replaces the old one server by server. The app stays online, but for some time both versions run and use the same database.',
+  },
+  alterTable: {
+    name: 'ALTER TABLE',
+    short: 'Changes a table that already has rows. You can add, rename or remove a column. In a new column, all existing rows have NULL, unless you give a default value.',
+    example: 'ALTER TABLE shops ADD COLUMN phone TEXT;\nALTER TABLE shops DROP COLUMN fax;',
+  },
+  backfill: {
+    name: 'Backfill',
+    short: 'Fills a new column for rows that existed before it. Usually this is an UPDATE that calculates the value from other columns.',
+    example: "UPDATE users\nSET initial = SUBSTR(name, 1, 1)\nWHERE initial IS NULL;",
+  },
+  roundCast: {
+    name: 'ROUND and CAST',
+    short: 'Two ways to make a whole number. ROUND goes to the nearest one. CAST … AS INTEGER cuts off everything after the point, so 6.99 becomes 6.',
+    more: 'Decimal numbers such as 0.1 cannot be stored exactly as REAL. After a calculation, the result can be a tiny bit too small or too large.',
+  },
+  migrationTool: {
+    name: 'Migration tool',
+    short: 'A program that runs the steps of a change in the right order and notes which ones are done. On this page, each step runs in a transaction. If a statement fails, all changes of this step are removed.',
+    more: 'Examples for Node.js are Knex, Prisma Migrate and node-pg-migrate.',
+  },
 } satisfies Record<string, GlossaryEntry>;
 
 export type TermId = keyof typeof GLOSSARY;

@@ -3,6 +3,7 @@ import * as unsafeSearch from '../src/labs/security/scenarios/unsafe-search/solu
 import * as accountBalance from '../src/labs/database/scenarios/account-balance/solutions';
 import * as concurrentUpdates from '../src/labs/database/scenarios/concurrent-updates/solutions';
 import * as duplicateRecords from '../src/labs/database/scenarios/duplicate-records/solutions';
+import * as evolveSchema from '../src/labs/database/scenarios/evolve-schema/solutions';
 import * as slowOrderHistory from '../src/labs/database/scenarios/slow-order-history/solutions';
 import * as leakedCredential from '../src/labs/security/scenarios/leaked-credential/solutions';
 import * as serviceAccess from '../src/labs/security/scenarios/service-access/solutions';
@@ -114,6 +115,16 @@ const COURSES: Course[] = [
     trace: { row: 'Trace run 3 Ben after statement 1 1 1 1', text: 'Ana got status 201, Ben got status 201. The shop had 1 bowl and sold 2.' },
     wrong: { code: concurrentUpdates.NO_CONDITION, passes: 3, feedback: 'Run 3: The shop had 1 bowl and sold 2.' },
     fixed: { code: concurrentUpdates.FIXED, trace: 'Ana got status 201, Ben got status 409. The shop had 1, sold 1, and 0 are left.' },
+  },
+  {
+    path: '#/database/evolve-schema',
+    title: 'Evolve a database schema used by a running application',
+    editor: 'Script with the three steps',
+    runButton: 'Run release',
+    start: [1, 4],
+    trace: { row: 'Trace phase 2 no change v1 and v2', text: 'Requests of v1 and v2 fail. 3 of 7 orders could not be saved.' },
+    wrong: { code: evolveSchema.FILLED_TOO_EARLY, passes: 2, feedback: 'Phase 4: v3 shows no total instead of €12.50 for the order of Mia.' },
+    fixed: { code: evolveSchema.FIXED, trace: 'All requests of v1 and v2 work. All 7 orders have the right total.' },
   },
 ];
 

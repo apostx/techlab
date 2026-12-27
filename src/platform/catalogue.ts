@@ -25,7 +25,7 @@ export const LABS: Lab[] = [
     branch: {
       title: 'Migration exercises',
       scenarios: [
-        { id: 'evolve-schema', title: 'Evolve a database schema used by a running application', concepts: 'Schema migration, backfill, backward compatibility' },
+        { id: 'evolve-schema', title: 'Evolve a database schema used by a running application', concepts: 'Schema migration, backfill, backward compatibility', load: () => import('../labs/database/scenarios/evolve-schema/EvolveSchema') },
         { id: 'legacy-customers', title: 'Consolidate legacy customer records', concepts: 'Data mapping, transformation, deduplication, reconciliation' },
       ],
     },
