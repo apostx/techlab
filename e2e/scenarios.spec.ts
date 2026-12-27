@@ -4,6 +4,7 @@ import * as accountBalance from '../src/labs/database/scenarios/account-balance/
 import * as concurrentUpdates from '../src/labs/database/scenarios/concurrent-updates/solutions';
 import * as duplicateRecords from '../src/labs/database/scenarios/duplicate-records/solutions';
 import * as evolveSchema from '../src/labs/database/scenarios/evolve-schema/solutions';
+import * as legacyCustomers from '../src/labs/database/scenarios/legacy-customers/solutions';
 import * as slowOrderHistory from '../src/labs/database/scenarios/slow-order-history/solutions';
 import * as leakedCredential from '../src/labs/security/scenarios/leaked-credential/solutions';
 import * as serviceAccess from '../src/labs/security/scenarios/service-access/solutions';
@@ -125,6 +126,16 @@ const COURSES: Course[] = [
     trace: { row: 'Trace phase 2 no change v1 and v2', text: 'Requests of v1 and v2 fail. 3 of 7 orders could not be saved.' },
     wrong: { code: evolveSchema.FILLED_TOO_EARLY, passes: 2, feedback: 'Phase 4: v3 shows no total instead of €12.50 for the order of Mia.' },
     fixed: { code: evolveSchema.FIXED, trace: 'All requests of v1 and v2 work. All 7 orders have the right total.' },
+  },
+  {
+    path: '#/database/legacy-customers',
+    title: 'Consolidate legacy customer records',
+    editor: 'Migration script',
+    runButton: 'Run script',
+    start: [1, 6],
+    trace: { row: 'Trace record 7 Mia Falk mia@mail.example', text: 'It belongs to customer 4, together with record 4. The old records had 75 + 25 points, and the customer has 75.' },
+    wrong: { code: legacyCustomers.KEEPS_FIRST, passes: 3, feedback: 'Customer 1 (Anna Berg) has the date 2019-03-14 instead of 2017-01-05.' },
+    fixed: { code: legacyCustomers.FIXED, trace: 'The old records had 75 + 25 points, and the customer has 100.' },
   },
 ];
 

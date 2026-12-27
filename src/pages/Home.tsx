@@ -5,6 +5,7 @@ import type { Lab, ScenarioSummary } from '../platform/types';
 import styles from './Home.module.css';
 
 const OPEN = LABS.flatMap((lab) => allScenarios(lab).filter((scenario) => scenario.load).map((scenario) => ({ lab, scenario })));
+const HAS_PLANNED = LABS.some((lab) => allScenarios(lab).some((scenario) => !scenario.load));
 
 function describe(progress: ScenarioProgress | undefined) {
   if (progress?.solved) return 'Solved';
@@ -28,7 +29,7 @@ export function Home() {
         <div className={styles.intro}>
           <div>
             <h1>Follow the data to the point where it goes wrong</h1>
-            <p>Each stop is a realistic engineering problem that you solve in the browser. You need no account and no installation. Large stops are open, small stops are planned.</p>
+            <p>Each stop is a realistic engineering problem that you solve in the browser. You need no account and no installation.{HAS_PLANNED && ' Large stops are open, small stops are planned.'}</p>
           </div>
           <Link className={`button ${styles.start}`} to={scenarioPath(next.lab, next.scenario)}>
             {verb}: {next.scenario.title}

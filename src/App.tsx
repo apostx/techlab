@@ -35,7 +35,7 @@ function NotFound() {
   return (
     <main className="page" style={{ paddingBlock: 64, display: 'grid', gap: 16, justifyItems: 'start' }}>
       <h1>This page does not exist</h1>
-      <p>The link may be old, or the scenario is still planned.</p>
+      <p>The link may be old or mistyped.</p>
       <Link className="button onField" to="/">Show all scenarios</Link>
     </main>
   );

@@ -320,6 +320,31 @@ export const GLOSSARY = {
     short: 'A program that runs the steps of a change in the right order and notes which ones are done. On this page, each step runs in a transaction. If a statement fails, all changes of this step are removed.',
     more: 'Examples for Node.js are Knex, Prisma Migrate and node-pg-migrate.',
   },
+  trimLower: {
+    name: 'TRIM and LOWER',
+    short: 'Functions that clean a text. TRIM removes the spaces at the start and at the end. LOWER writes all letters in lower case. For the database, two texts are different as soon as one character is different.',
+    example: "SELECT LOWER(TRIM('  Lisbon '))\n-- lisbon",
+  },
+  substr: {
+    name: 'SUBSTR and ||',
+    short: 'SUBSTR takes a part of a text: the first number is the position of the first character, and the second one is the length. Without a length, it goes to the end. The sign || puts texts together.',
+    example: "SELECT SUBSTR('AB-1234', 4, 2)\n-- 12\nSELECT 'No. ' || SUBSTR('AB-1234', 4)\n-- No. 1234",
+  },
+  caseWhen: {
+    name: 'CASE',
+    short: 'Chooses a value for each row by a condition, similar to if and else.',
+    more: 'In a condition with LIKE, the sign _ stands for exactly one character and % for any number of characters.',
+    example: "SELECT CASE\n  WHEN code LIKE '__-%' THEN 'new'\n  ELSE 'old'\nEND\nFROM tickets",
+  },
+  insertOrIgnore: {
+    name: 'INSERT OR IGNORE',
+    short: 'Saves only the rows that break no rule of the table. SQLite skips the others and reports no error.',
+    more: 'PostgreSQL has INSERT … ON CONFLICT DO NOTHING for this. SQLite knows this form as well.',
+  },
+  reconciliation: {
+    name: 'Reconciliation',
+    short: 'After data moves from one system to another, you compare both sides in numbers. The records and sums on the old side must be equal to the new side plus everything that was rejected.',
+  },
 } satisfies Record<string, GlossaryEntry>;
 
 export type TermId = keyof typeof GLOSSARY;

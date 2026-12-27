@@ -35,7 +35,9 @@
 /* Narrow screens: one vertical line per lab. */
 @media (max-width: 1023px) {
   .map { position: relative; display: grid; gap: 28px; }
-  .map::before { content: ''; position: absolute; left: 17px; top: 10px; bottom: 40px; width: 10px; border-radius: 5px; background: var(--line); }
+  .map::before { content: ''; position: absolute; left: 17px; top: 10px; bottom: 0; width: 10px; background: var(--line); }
+  /* The height of the last stop depends on its text, so it covers the end of the line itself. */
+  .map > .line:last-child li:last-child::after, .branch li:last-child::after { content: ''; position: absolute; left: 17px; top: 13px; bottom: 0; width: 10px; background: var(--field); }
   .line { display: grid; gap: 26px; }
   .line li { padding-left: 62px; min-height: 44px; }
   .line li::before { left: 9px; top: 0; }
