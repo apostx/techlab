@@ -184,7 +184,7 @@ npm run dev
 - `src/labs/<lab>/scenarios/<scenario>/`: one scenario with its data, checks, texts and tests. Checks evaluate the result of a solution, never its text.
 - `src/styles/tokens.css`: the complete colour scheme.
 
-To add a scenario, create its folder and add a `load` function to its entry in `src/platform/catalogue.ts`. Entries without `load` appear as planned. Then add it to `e2e/pages.spec.ts` and `e2e/scenarios.spec.ts`. The unit tests of a scenario run its starting state, several valid solutions and typical wrong ones.
+To add a scenario, create its folder and add an entry with a `load` function to `src/platform/catalogue.ts`. Entries without `load` appear as planned. Then add it to `e2e/pages.spec.ts` and `e2e/scenarios.spec.ts`. The unit tests of a scenario run its starting state, several valid solutions and typical wrong ones.
 
 ### What is simulated
 

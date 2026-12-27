@@ -27,6 +27,8 @@ export interface ScenarioSummary {
   id: string;
   title: string;
   concepts: string;
+  /** What the learner has to achieve, in one short sentence. */
+  task: string;
   /** Scenarios without a component are listed as planned. */
   load?: () => Promise<{ default: ComponentType }>;
 }
@@ -35,6 +37,4 @@ export interface Lab {
   id: string;
   title: string;
   scenarios: ScenarioSummary[];
-  /** A named group of scenarios that follows the main sequence. */
-  branch?: { title: string; scenarios: ScenarioSummary[] };
 }

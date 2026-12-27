@@ -82,7 +82,7 @@ describe('runServer', () => {
       if (!outcome.ok) expect(outcome.error).toMatch(/\w/);
     }
     expect(await answers("app.get('/', (req, res) => res.json(1));")).toMatchObject([{ status: 200, body: '1' }]);
-  });
+  }, 20_000); // Filling the memory alone takes about three seconds.
 
   it('reads the tables of data.js and reports the rows that were read', async () => {
     const outcome = await runServer(engines, {

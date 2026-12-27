@@ -13,12 +13,14 @@ export interface ScenarioProgress {
   solved: boolean;
   /** The explanation opens with the first complete solution and closes on reset. */
   explanationOpen: boolean;
+  /** Time of the last change in milliseconds. The home page offers the latest scenario first. */
+  usedAt: number;
 }
 
 type Store = Record<string, ScenarioProgress>;
 
 const STORAGE_KEY = 'techlab.progress.v1';
-const EMPTY: ScenarioProgress = { hintsShown: 0, checksPassed: 0, checksTotal: 0, solved: false, explanationOpen: false };
+const EMPTY: ScenarioProgress = { hintsShown: 0, checksPassed: 0, checksTotal: 0, solved: false, explanationOpen: false, usedAt: 0 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const count = (value: unknown) => (typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : 0);
@@ -43,6 +45,7 @@ export function parseProgress(raw: string | null): Store {
             checksTotal: count(value.checksTotal),
             solved: value.solved === true,
             explanationOpen: value.explanationOpen === true,
+            usedAt: count(value.usedAt),
           },
         ]),
     );
@@ -67,7 +70,7 @@ function readStore(): Store {
 
 function updateProgress(key: string, change: Partial<ScenarioProgress>) {
   const current = readStore();
-  store = { ...current, [key]: { ...EMPTY, ...current[key], ...change } };
+  store = { ...current, [key]: { ...EMPTY, ...current[key], ...change, usedAt: Date.now() } };
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
   } catch {

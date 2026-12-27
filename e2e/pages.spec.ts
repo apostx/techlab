@@ -5,7 +5,7 @@ const overflow = (page: Page) => page.evaluate(() => document.documentElement.sc
 
 const SCENARIOS = ['#/database/missing-orders', '#/database/sales-totals', '#/database/slow-order-history', '#/database/duplicate-records', '#/database/account-balance', '#/database/concurrent-updates', '#/database/evolve-schema', '#/database/legacy-customers', '#/security/invoice-access', '#/security/unsafe-search', '#/security/unsafe-comments', '#/security/token-validation', '#/security/leaked-credential', '#/security/service-access'];
 
-for (const path of ['./', ...SCENARIOS, '#/no/such-page']) {
+for (const path of ['./', '#/database', '#/security', ...SCENARIOS, '#/no/such-page']) {
   test(`${path} fits the screen`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

@@ -1,67 +1,54 @@
-.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; padding-block: 16px; color: var(--on-field-soft); }
-.brand { color: var(--on-field); font-size: 1.25rem; font-weight: 800; }
-.home { display: grid; gap: 44px; padding-block: 24px 64px; }
-.intro { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 24px 48px; }
-.intro > div { flex: 999 1 min(560px, 100%); min-width: 0; display: grid; gap: 14px; }
-.intro h1 { max-width: 22ch; font-size: clamp(2.1rem, 3.8vw, 3.4rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.015em; text-wrap: balance; }
-.intro p { max-width: 64ch; font-size: 1.19rem; line-height: 1.45; }
-.start { min-height: 52px; border-radius: 26px; }
+.home { min-height: 100vh; display: grid; grid-template-columns: 296px minmax(0, 1fr); background: var(--sheet); color: var(--ink); }
 
-.lab { --line: var(--line-database); display: grid; gap: 28px; }
-.lab[data-lab='security'] { --line: var(--line-security); }
-.lab h2 { color: var(--line); font-size: 1.65rem; font-weight: 800; line-height: 1.2; }
-.branchTitle { color: var(--line); font-size: 1.25rem; font-weight: 800; line-height: 1.3; }
-.lab li h3 { font-size: 1.06rem; font-weight: 600; line-height: 1.3; }
-.lab li p { color: var(--on-field-soft); font-size: 0.95rem; line-height: 1.35; }
-.lab li p.status { color: var(--on-field); font-weight: 700; }
-.lab li[data-open='true'] h3 { font-weight: 700; }
-.lab li a:hover { color: var(--trace-tint); }
-.line { list-style: none; }
-.line li { position: relative; min-width: 0; display: grid; gap: 3px; align-content: start; }
+.side { position: sticky; top: 0; height: 100vh; overflow-y: auto; display: grid; align-content: start; gap: 24px; padding: 24px 20px; background: var(--field); color: var(--on-field-soft); }
+.side > * { min-width: 0; }
+.brand { justify-self: start; padding-inline: 14px; color: var(--on-field); font-size: 1.5rem; font-weight: 800; line-height: 1.2; text-decoration: none; }
+.side p { padding-inline: 14px; font-size: 0.95rem; line-height: 1.45; text-wrap: pretty; }
+.side nav { display: grid; gap: 4px; }
+.side nav a { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; padding: 10px 14px; border-radius: 8px; color: var(--on-field); font-weight: 600; text-decoration: none; }
+.side nav a:hover { background: var(--field-deep); }
+.side nav a[aria-current='page'] { background: var(--sheet); color: var(--action); }
+.count { font-size: 0.88rem; font-weight: 400; }
 
-/* A stop on the line. Open scenarios have a large one. */
-.line li::before {
-  content: '';
-  position: absolute;
-  z-index: 1;
-  width: 26px;
-  height: 26px;
-  border: 5px solid var(--line);
-  border-radius: 50%;
-  background: var(--field);
-}
-.line li[data-open='true']::before { width: 44px; height: 44px; border-width: 8px; background: var(--on-field); }
+.main { min-width: 0; max-width: 1240px; display: grid; align-content: start; gap: 36px; padding: 24px clamp(16px, 2.4vw, 36px) 48px; }
+.next { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; padding: 22px 24px; border-radius: 12px; background: var(--tint-strong); }
+.next > div { flex: 999 1 min(420px, 100%); min-width: 0; display: grid; gap: 4px; }
+.next h1 { font-size: clamp(1.7rem, 2.6vw, 2.1rem); font-weight: 800; line-height: 1.12; letter-spacing: -0.01em; text-wrap: balance; }
+.next .where { color: var(--action); font-weight: 600; }
 
-/* Narrow screens: one vertical line per lab. */
+.main h2 { font-size: 1.45rem; font-weight: 800; line-height: 1.25; }
+.columns, .list li { display: grid; grid-template-columns: 27fr 27fr 31fr 15fr; column-gap: 20px; }
+.columns { padding-block: 10px; border-bottom: 1px solid var(--waiting-mark); color: var(--ink-soft); font-size: 0.95rem; }
+.columns > :last-child, .status { justify-self: end; text-align: right; }
+.list { list-style: none; }
+.list li { position: relative; padding-block: 13px; font-size: 0.98rem; line-height: 1.4; text-wrap: pretty; }
+.list li + li { border-top: 1px solid var(--tint-strong); }
+.list h3 { font-size: inherit; font-weight: 700; line-height: inherit; }
+.list a { color: var(--action); text-decoration: none; }
+/* The whole row opens the scenario. */
+.list a::after { content: ''; position: absolute; inset: 0 -12px; border-radius: 8px; }
+.list li:hover a { text-decoration: underline; text-underline-offset: 3px; }
+.list li:hover a::after { background: color-mix(in srgb, var(--action) 6%, transparent); }
+.concepts, .status { color: var(--ink-soft); }
+.status { align-self: start; display: flex; align-items: center; gap: 6px; }
+.list li[data-status='started'] .status, .list li[data-status='solved'] .status { color: var(--action); font-weight: 700; }
+.status svg { flex: none; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.status circle { fill: var(--action); }
+.status path { stroke: var(--on-action); }
+
 @media (max-width: 1023px) {
-  .map { position: relative; display: grid; gap: 28px; }
-  .map::before { content: ''; position: absolute; left: 17px; top: 10px; bottom: 0; width: 10px; background: var(--line); }
-  /* The height of the last stop depends on its text, so it covers the end of the line itself. */
-  .map > .line:last-child li:last-child::after, .branch li:last-child::after { content: ''; position: absolute; left: 17px; top: 13px; bottom: 0; width: 10px; background: var(--field); }
-  .line { display: grid; gap: 26px; }
-  .line li { padding-left: 62px; min-height: 44px; }
-  .line li::before { left: 9px; top: 0; }
-  .line li[data-open='true']::before { left: 0; }
-  .branch { display: grid; gap: 20px; }
-  .branchTitle { padding-left: 62px; }
+  .home { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .side { position: static; height: auto; gap: 14px; padding: 16px clamp(16px, 2.4vw, 36px) 20px; }
+  .brand, .side p { padding-inline: 0; }
+  .side nav { display: flex; flex-wrap: wrap; gap: 8px; }
+  .side nav a { border: 1px solid var(--field-line); }
+  .side nav a[aria-current='page'] { border-color: var(--sheet); }
 }
 
-/* Wide screens: six stops in a row. The branch turns back below them. */
-@media (min-width: 1024px) {
-  .map { position: relative; display: grid; row-gap: 36px; }
-  .line { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 24px; }
-  .line li { padding-top: 58px; }
-  .line li::before { left: 0; top: 9px; }
-  .line li[data-open='true']::before { top: 0; }
-  .line::before { content: ''; position: absolute; left: 13px; right: calc(100% / 6 - 40px); top: 17px; height: 10px; border-radius: 5px; background: var(--line); }
-
-  .map:has(.branch) > .line li:last-child { padding-right: 28px; }
-  .map:has(.branch) > .line::before { right: 0; }
-  .map:has(.branch) > .line::after { content: ''; position: absolute; right: 0; top: 17px; bottom: -63px; width: 10px; border-radius: 5px; background: var(--line); }
-  .branch { position: relative; }
-  .branchTitle { position: absolute; right: calc(50% + 24px); top: 9px; }
-  .branch .line { direction: rtl; }
-  .branch .line li { direction: ltr; }
-  .branch .line::before { left: calc(50% + 13px); right: 0; }
-  .branch .line li:first-child { grid-column: 2; }
+/* Narrow screens: the cells of a row stand below each other. */
+@media (max-width: 767px) {
+  .columns, .count { display: none; }
+  .main h2 { padding-bottom: 8px; border-bottom: 1px solid var(--waiting-mark); }
+  .list li { grid-template-columns: minmax(0, 1fr); row-gap: 3px; }
+  .status { justify-self: start; text-align: left; }
 }

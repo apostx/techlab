@@ -1,10 +1,10 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Link, Route, Routes, useLocation } from 'react-router';
 import { Home } from './pages/Home';
-import { allScenarios, LABS, scenarioPath } from './platform/catalogue';
+import { labPath, LABS, scenarioPath } from './platform/catalogue';
 
 const ROUTES = LABS.flatMap((lab) =>
-  allScenarios(lab).flatMap((scenario) =>
+  lab.scenarios.flatMap((scenario) =>
     scenario.load ? [{ path: scenarioPath(lab, scenario), title: scenario.title, Page: lazy(scenario.load) }] : [],
   ),
 );
@@ -13,7 +13,7 @@ export function App() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    const title = ROUTES.find((route) => route.path === pathname)?.title;
+    const title = ROUTES.find((route) => route.path === pathname)?.title ?? LABS.find((lab) => labPath(lab) === pathname)?.title;
     document.title = title ? `${title} | TechLab` : 'TechLab';
     window.scrollTo(0, 0);
   }, [pathname]);
@@ -21,7 +21,10 @@ export function App() {
   return (
     <Suspense fallback={<p className="page" style={{ paddingBlock: 40 }}>Loading the scenario…</p>}>
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<Home labs={LABS} />} />
+        {LABS.map((lab) => (
+          <Route key={lab.id} path={labPath(lab)} element={<Home labs={[lab]} />} />
+        ))}
         {ROUTES.map(({ path, Page }) => (
           <Route key={path} path={path} element={<Page />} />
         ))}

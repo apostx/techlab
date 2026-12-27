@@ -8,11 +8,11 @@ describe('parseProgress', () => {
 
   it('keeps valid values and replaces invalid ones', () => {
     const raw = JSON.stringify({
-      'database/missing-orders': { draft: 'SELECT 1;', lastRun: 7, hintsShown: 2, checksPassed: -1, checksTotal: 5, solved: 'yes' },
+      'database/missing-orders': { draft: 'SELECT 1;', lastRun: 7, hintsShown: 2, checksPassed: -1, checksTotal: 5, solved: 'yes', usedAt: 'today' },
       broken: 'text',
     });
     expect(parseProgress(raw)).toEqual({
-      'database/missing-orders': { draft: 'SELECT 1;', lastRun: undefined, hintsShown: 2, checksPassed: 0, checksTotal: 5, solved: false, explanationOpen: false },
+      'database/missing-orders': { draft: 'SELECT 1;', lastRun: undefined, hintsShown: 2, checksPassed: 0, checksTotal: 5, solved: false, explanationOpen: false, usedAt: 0 },
     });
   });
 });
