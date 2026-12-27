@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import * as unsafeSearch from '../src/labs/security/scenarios/unsafe-search/solutions';
 import * as leakedCredential from '../src/labs/security/scenarios/leaked-credential/solutions';
+import * as serviceAccess from '../src/labs/security/scenarios/service-access/solutions';
 import * as tokenValidation from '../src/labs/security/scenarios/token-validation/solutions';
 import * as unsafeComments from '../src/labs/security/scenarios/unsafe-comments/solutions';
 import { runSolution, score, watchExternalRequests } from './helpers';
@@ -59,6 +60,16 @@ const COURSES: Course[] = [
     trace: { row: 'Show step 1 commit config.json', text: 'Customers cannot pay. The stranger knows key-1 and key-3, and the provider accepts them.' },
     wrong: { code: leakedCredential.FORGETS_KEY, passes: 3, feedback: 'The stranger can still use key-3.' },
     fixed: { code: leakedCredential.FIXED, trace: 'Customers can pay, because the server uses key-1.' },
+  },
+  {
+    path: '#/security/service-access',
+    title: 'Overly permissive service access',
+    editor: 'Access policy',
+    runButton: 'Test the policy',
+    start: [1, 5],
+    trace: { row: 'Trace request secrets:GetSecret payment-key', text: 'Statement 1 fits this request and allows it.' },
+    wrong: { code: serviceAccess.WHOLE_BUCKET, passes: 3, feedback: 'The policy allows storage:PutObject on photos/originals/cat.jpg.' },
+    fixed: { code: serviceAccess.FIXED, trace: 'No statement fits this request, so it is denied.' },
   },
 ];
 

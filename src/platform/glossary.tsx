@@ -196,6 +196,26 @@ export const GLOSSARY = {
     short: 'A list of actions that a service writes by itself: when, from which address and with which key somebody did something. It shows what happened, also when nobody noticed it at the time.',
     more: 'An IP address does not prove who acted. It helps to separate the known servers and offices from others.',
   },
+  serviceIdentity: {
+    name: 'Service identity',
+    short: 'A program in the cloud has its own account, without a person behind it. With each request, the cloud sees which program sends it. In AWS, this account is called a role.',
+    more: 'If several programs share one identity, they also share all rights, and the log does not show which of them did something.',
+  },
+  accessPolicy: {
+    name: 'Access policy',
+    short: 'A document that says what an identity may do. It is a list of statements. Each one names an effect (Allow or Deny), the actions, and the resources, which are the files, queues or secrets.',
+    example: '{\n  "Effect": "Allow",\n  "Action": "queue:SendMessage",\n  "Resource": "orders"\n}',
+  },
+  policyDecision: {
+    name: 'How the cloud decides',
+    short: 'A statement fits a request if both the action and the resource fit. If no statement fits, the request is denied. If one with Allow fits, the request is allowed, except when one with Deny also fits.',
+    more: 'The order of the statements has no effect. A statement with Deny is always stronger.',
+  },
+  wildcard: {
+    name: 'Wildcard',
+    short: 'The character * in an action or a resource stands for any characters. reports/2026/* fits all files in the folder reports/2026 and in the folders inside it.',
+    more: 'reports/2026* also fits a folder with the name 2026-draft, because no slash limits the name.',
+  },
 } satisfies Record<string, GlossaryEntry>;
 
 export type TermId = keyof typeof GLOSSARY;

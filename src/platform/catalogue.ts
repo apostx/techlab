@@ -44,7 +44,7 @@ export const LABS: Lab[] = [
       { id: 'unsafe-comments', title: 'Unsafe comment rendering', concepts: 'Cross-site scripting, output encoding', load: () => import('../labs/security/scenarios/unsafe-comments/UnsafeComments') },
       { id: 'token-validation', title: 'Incorrect token validation', concepts: 'Sessions, JWT, signature and claim validation', load: () => import('../labs/security/scenarios/token-validation/TokenValidation') },
       { id: 'leaked-credential', title: 'Leaked application credential', concepts: 'Secret management, credential rotation', load: () => import('../labs/security/scenarios/leaked-credential/LeakedCredential') },
-      { id: 'service-access', title: 'Overly permissive service access', concepts: 'IAM, least privilege' },
+      { id: 'service-access', title: 'Overly permissive service access', concepts: 'IAM, least privilege', load: () => import('../labs/security/scenarios/service-access/ServiceAccess') },
     ],
   },
 ];

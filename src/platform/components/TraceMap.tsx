@@ -1,4 +1,5 @@
 import { AlignedOutput, MapCard, MapFrame, PlainRow, SourceCard, WithTrace, type MapRow, type MapTable, type OutputRow, type OutputTable, type TraceText } from './MapFrame';
+import type { MapLayout } from './mapLines';
 import { TRACE_LAYOUT, traceLines } from './traceLines';
 
 export interface SourceRow extends MapRow {
@@ -13,10 +14,11 @@ interface Props {
   selected: number | null;
   onSelect: (key: number) => void;
   trace: TraceText;
+  layout?: MapLayout;
 }
 
 /** Follows one row from a source table, through the table it points to, into the output. */
-export function TraceMap({ source, lookup, output, selected, onSelect, trace }: Props) {
+export function TraceMap({ source, lookup, output, selected, onSelect, trace, layout = TRACE_LAYOUT }: Props) {
   const outputRows = new Map(output.rows.map((row) => [row.key, row]));
   const selectedRow = source.rows.find((row) => row.key === selected);
 
@@ -26,11 +28,11 @@ export function TraceMap({ source, lookup, output, selected, onSelect, trace }: 
     const target = lookup.rows.findIndex((candidate) => candidate.key === source.rows[row]!.ref);
     const result = outputRows.get(key);
     const arrival = !result ? 'nothing' : result.notice ? 'notice' : 'data';
-    return traceLines({ width, row, target: target < 0 ? null : target, arrival });
+    return traceLines({ width, layout, row, target: target < 0 ? null : target, arrival });
   }
 
   return (
-    <MapFrame layout={TRACE_LAYOUT} rows={source.rows.length} selected={selected} onSelect={onSelect} draw={draw}>
+    <MapFrame layout={layout} rows={Math.max(source.rows.length, lookup.rows.length)} selected={selected} onSelect={onSelect} draw={draw}>
       {({ wide, select }) => (
         <>
           <SourceCard table={source} selected={selected} onSelect={select} inlineTrace={wide ? undefined : trace.text} />
