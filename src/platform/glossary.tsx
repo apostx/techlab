@@ -278,6 +278,24 @@ export const GLOSSARY = {
     short: 'A rule for the values in a row. The database refuses each statement that would break it, and reports an error.',
     example: 'CREATE TABLE seats (\n  id  INTEGER PRIMARY KEY,\n  row INTEGER CHECK (row <= 40)\n);',
   },
+  awaitDatabase: {
+    name: 'await',
+    short: 'With await, a function pauses until the database has answered. In this time, the server continues with other requests. Another server never pauses for this one.',
+  },
+  changedRows: {
+    name: 'Changed rows',
+    short: 'After an UPDATE or DELETE, the database reports how many rows it changed. The result is 0 if no row fits the condition. This is not an error, so the code has to look at the number.',
+    example: "const { changes } = await db.run(\n  'DELETE FROM drafts WHERE id = ?', 5);\n// changes is 0 if there is no draft 5",
+  },
+  writeLock: {
+    name: 'Write lock',
+    short: 'In SQLite, only one connection can write at a time. A statement that writes takes the lock and gives it back when it is done. In a transaction, the lock stays until the end. Other connections can wait for it.',
+    more: 'PostgreSQL and MySQL lock single rows, so two connections can write to different rows at the same time.',
+  },
+  beginImmediate: {
+    name: 'BEGIN IMMEDIATE',
+    short: 'Starts a transaction and takes the write lock at once. A normal BEGIN takes it only with the first statement that writes. If the transaction has read data before, and somebody else has changed the database since then, SQLite refuses to write.',
+  },
 } satisfies Record<string, GlossaryEntry>;
 
 export type TermId = keyof typeof GLOSSARY;
