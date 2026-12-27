@@ -1,12 +1,14 @@
 import variant from '@jitl/quickjs-wasmfile-release-sync';
+import initSqlJs from 'sql.js';
 import { newQuickJSWASMModuleFromVariant } from 'quickjs-emscripten-core';
 import { describe, expect, it } from 'vitest';
 import { runServer, STOPPED } from './run';
 
+const engines = { createEngine: () => newQuickJSWASMModuleFromVariant(variant) };
 const TIME_LIMIT_MS = 200;
 
 const serve = (code: string, ...paths: string[]) =>
-  runServer(() => newQuickJSWASMModuleFromVariant(variant), {
+  runServer(engines, {
     files: { 'routes.js': `import { app } from './app.js';\n${code}` },
     entry: 'routes.js',
     requests: (paths.length > 0 ? paths : ['/']).map((path) => ({ method: 'GET', path, cookies: { session: 'abc' } })),
@@ -83,7 +85,7 @@ describe('runServer', () => {
   });
 
   it('reads the tables of data.js and reports the rows that were read', async () => {
-    const outcome = await runServer(() => newQuickJSWASMModuleFromVariant(variant), {
+    const outcome = await runServer(engines, {
       files: {
         'data.js': "export const invoices = [{ id: 1, customerId: 7 }, { id: 2, customerId: 8 }, { id: 3, customerId: 7 }];",
         'routes.js': `import { app } from './app.js';
@@ -109,8 +111,41 @@ app.get('/column', (req, res) => res.json(db.invoices.findOne({ customer: 7 })))
     });
   });
 
+  it('runs SQL with values by position or by name, and records the statements', async () => {
+    const outcome = await runServer({ ...engines, sqlite: await initSqlJs() }, {
+      files: {
+        'routes.js': `import { app } from './app.js';
+import { db } from './db.js';
+app.get('/find', (req, res) => res.json(db.prepare('SELECT id FROM t WHERE name = ?').all(req.query.name)));
+app.get('/named', (req, res) => res.json(db.prepare('SELECT id FROM t WHERE name = :name').get({ name: req.query.name })));
+app.post('/add', (req, res) => res.json(db.prepare('INSERT INTO t (name) VALUES (?)').run(req.body.name)));
+app.get('/script', (req, res) => { db.exec("BEGIN; DELETE FROM t; ROLLBACK"); res.json(db.prepare('SELECT COUNT(*) AS n FROM t').get().n); });
+app.get('/broken', (req, res) => res.json(db.prepare('SELEC 1').all()));`,
+      },
+      entry: 'routes.js',
+      database: "CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT); INSERT INTO t (name) VALUES ('a b'), ('c');",
+      requests: [
+        { method: 'GET', path: '/find?name=a%20b', cookies: {} },
+        { method: 'GET', path: '/named?name=c', cookies: {} },
+        { method: 'POST', path: '/add', cookies: {}, body: { name: 'd' } },
+        { method: 'GET', path: '/script', cookies: {} },
+        { method: 'GET', path: '/broken', cookies: {} },
+      ],
+    });
+    expect(outcome).toMatchObject({
+      ok: true,
+      answers: [
+        { body: '[{"id":1}]', sql: [{ sql: 'SELECT id FROM t WHERE name = ?', values: ['a b'], rows: 1, error: null }] },
+        { body: '{"id":2}', sql: [{ values: { name: 'c' } }] },
+        { body: '{"changes":1,"lastInsertRowid":3}' },
+        { body: '3' },
+        { status: 500, error: expect.stringContaining('near "SELEC": syntax error') },
+      ],
+    });
+  });
+
   it('gives the code no access to the browser or to Node.js', async () => {
-    const code = "app.get('/', (req, res) => res.json(['fetch', 'process', 'require', 'localStorage', 'indexedDB', 'WebSocket', 'postMessage', 'document'].filter((name) => name in globalThis)));";
+    const code = "app.get('/', (req, res) => res.json(['fetch', 'process', 'require', 'localStorage', 'indexedDB', 'WebSocket', 'postMessage', 'document', '__sql'].filter((name) => name in globalThis)));";
     expect(await answers(code)).toMatchObject([{ body: '[]' }]);
   });
 });

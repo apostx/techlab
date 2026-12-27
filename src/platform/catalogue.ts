@@ -40,7 +40,7 @@ export const LABS: Lab[] = [
         concepts: 'Authentication and authorization, object ownership, access control',
         load: () => import('../labs/security/scenarios/invoice-access/InvoiceAccess'),
       },
-      { id: 'unsafe-search', title: 'Unsafe database search', concepts: 'Untrusted input, SQL injection, parameterized queries' },
+      { id: 'unsafe-search', title: 'Unsafe database search', concepts: 'Untrusted input, SQL injection, parameterized queries', load: () => import('../labs/security/scenarios/unsafe-search/UnsafeSearch') },
       { id: 'unsafe-comments', title: 'Unsafe comment rendering', concepts: 'Cross-site scripting, output encoding' },
       { id: 'token-validation', title: 'Incorrect token validation', concepts: 'Sessions, JWT, signature and claim validation' },
       { id: 'leaked-credential', title: 'Leaked application credential', concepts: 'Secret management, credential rotation' },

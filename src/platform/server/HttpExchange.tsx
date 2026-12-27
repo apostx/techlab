@@ -1,4 +1,4 @@
-import type { ServerAnswer, ServerRequest } from '../engine/run';
+import type { ServerAnswer, ServerRequest } from './run';
 import styles from './HttpExchange.module.css';
 
 const REASONS: Record<number, string> = {
@@ -9,18 +9,26 @@ const REASONS: Record<number, string> = {
   401: 'Unauthorized',
   403: 'Forbidden',
   404: 'Not Found',
+  409: 'Conflict',
+  422: 'Unprocessable Content',
   500: 'Internal Server Error',
 };
 
-function requestText(host: string, { method, path, cookies }: ServerRequest): string {
+function requestText(host: string, { method, path, cookies, headers = {}, body }: ServerRequest): string {
   const cookie = Object.entries(cookies).map(([name, value]) => `${name}=${value}`).join('; ');
-  return [`${method} ${path} HTTP/1.1`, `Host: ${host}`, ...(cookie ? [`Cookie: ${cookie}`] : [])].join('\n');
+  return [
+    `${method} ${path} HTTP/1.1`,
+    `Host: ${host}`,
+    ...(cookie ? [`Cookie: ${cookie}`] : []),
+    ...Object.entries(headers).map(([name, value]) => `${name}: ${value}`),
+    ...(body === undefined ? [] : ['Content-Type: application/json', '', JSON.stringify(body, null, 2)]),
+  ].join('\n');
 }
 
 function responseText({ status, body }: ServerAnswer): string {
   if (status === null) return 'The server never sent an answer.';
   let content = body ?? '';
-  let type = 'text/html';
+  let type = content.trimStart().startsWith('<') ? 'text/html' : 'text/plain';
   try {
     content = JSON.stringify(JSON.parse(content), null, 2);
     type = 'application/json';

@@ -1,3 +1,4 @@
+import { checkResult, firstFailure, withSecondCheck } from '../../../../platform/checks';
 import type { CheckResult } from '../../../../platform/types';
 import type { QueryResult, SqlOutcome } from '../../engine/run';
 import { asNumber, asText, cents, euros, plural, readColumns } from '../../report';
@@ -45,15 +46,9 @@ const TITLES = {
   items: 'The number of items is right',
   orders: 'The number of orders is right',
   revenue: 'The revenue matches the payment provider',
-  second: 'The same query works on a second data set',
 } as const;
 
-const result = (id: keyof typeof TITLES, problem: string | null, success: string): CheckResult => ({
-  id,
-  title: TITLES[id],
-  status: problem ? 'fail' : 'pass',
-  detail: problem ?? success,
-});
+const result = (id: keyof typeof TITLES, problem: string | null, success: string) => checkResult(id, TITLES[id], problem, success);
 
 const list = (names: string[]) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
 
@@ -111,16 +106,16 @@ export function checkSolution(report: Report, second: SqlOutcome): CheckResult[]
   const first = report.ok
     ? checkReport(VISIBLE_DATA, report.rows)
     : (['rows', 'items', 'orders', 'revenue'] as const).map((id) => result(id, report.problem, ''));
-  if (first.some((check) => check.status !== 'pass')) {
-    return [...first, { id: 'second', title: TITLES.second, status: 'waiting', detail: 'Runs when the four checks above pass.' }];
-  }
-  return [...first, result('second', secondProblem(second), `The report is also correct for ${SECOND_DATA.orders.length} other orders.`)];
+  return withSecondCheck(first, {
+    title: 'The same query works on a second data set',
+    success: `The report is also correct for ${SECOND_DATA.orders.length} other orders.`,
+    findProblem: () => secondProblem(second),
+  });
 }
 
 function secondProblem(outcome: SqlOutcome): string | null {
   if (!outcome.ok) return `The query stopped with an error: ${outcome.error}`;
   const report = readReport(outcome.result);
   if (!report.ok) return report.problem;
-  const failed = checkReport(SECOND_DATA, report.rows).find((check) => check.status === 'fail');
-  return failed ? `With other orders and countries, this check fails: ${failed.title}. ${failed.detail}` : null;
+  return firstFailure(checkReport(SECOND_DATA, report.rows), 'other orders and countries');
 }

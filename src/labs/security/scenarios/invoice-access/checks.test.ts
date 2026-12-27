@@ -1,17 +1,12 @@
-import variant from '@jitl/quickjs-wasmfile-release-sync';
-import { newQuickJSWASMModuleFromVariant } from 'quickjs-emscripten-core';
 import { describe, expect, it } from 'vitest';
-import { runServer } from '../../engine/run';
+import { runJobs, summarize } from '../../../../platform/server/testing';
 import { checkSolution } from './checks';
 import { SECOND_DATA, SECOND_REQUESTS, serverJob, START_JS, VISIBLE_DATA, VISIBLE_REQUESTS } from './data';
 
-const createEngine = () => newQuickJSWASMModuleFromVariant(variant);
-
 async function run(code: string) {
-  const visible = await runServer(createEngine, serverJob(code, VISIBLE_DATA, VISIBLE_REQUESTS));
-  if (!visible.ok) throw new Error(visible.error);
-  const checks = checkSolution(visible.answers, await runServer(createEngine, serverJob(code, SECOND_DATA, SECOND_REQUESTS)));
-  return { statuses: checks.map((check) => check.status), detail: (id: string) => checks.find((check) => check.id === id)!.detail };
+  const [visible, second] = await runJobs([serverJob(code, VISIBLE_DATA, VISIBLE_REQUESTS), serverJob(code, SECOND_DATA, SECOND_REQUESTS)]);
+  if (!visible!.ok) throw new Error(visible!.error);
+  return summarize(checkSolution(visible!.answers, second!));
 }
 
 /** Adds code between the check for a missing invoice and the answer. */

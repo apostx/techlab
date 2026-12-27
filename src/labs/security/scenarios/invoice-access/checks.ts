@@ -1,5 +1,6 @@
+import { checkResult, firstFailure, withSecondCheck } from '../../../../platform/checks';
 import type { CheckResult } from '../../../../platform/types';
-import type { ServerAnswer, ServerOutcome } from '../../engine/run';
+import type { ServerAnswer, ServerOutcome } from '../../../../platform/server/run';
 import { mayOpen, SECOND_DATA, SECOND_REQUESTS, VISIBLE_DATA, VISIBLE_REQUESTS, type DataSet, type Invoice, type InvoiceRequest, type User } from './data';
 
 /** One request with its answer, and what the data says about both. */
@@ -105,28 +106,20 @@ const CRITERIA: Criterion[] = [
   },
 ];
 
-const SECOND_TITLE = 'The same code works for other companies';
-
 /** Compares the answers with the access rule. The code itself is never read. */
 export function checkExchanges(exchanges: Exchange[]): CheckResult[] {
   return CRITERIA.map(({ id, title, success, covers }) => {
     const problems = exchanges.filter(covers).flatMap((exchange) => findProblem(exchange) ?? []);
-    return { id, title, status: problems.length > 0 ? 'fail' : 'pass', detail: problems[0] ?? success };
+    return checkResult(id, title, problems[0] ?? null, success);
   });
 }
 
 /** All acceptance checks for one run of the learner's code on both data sets. */
 export function checkSolution(visible: ServerAnswer[], second: ServerOutcome): CheckResult[] {
   const first = checkExchanges(readExchanges(VISIBLE_DATA, VISIBLE_REQUESTS, visible));
-  if (first.some((check) => check.status !== 'pass')) {
-    return [...first, { id: 'second', title: SECOND_TITLE, status: 'waiting', detail: 'Runs when the five checks above pass.' }];
-  }
-  const problem = secondProblem(second);
-  return [...first, { id: 'second', title: SECOND_TITLE, status: problem ? 'fail' : 'pass', detail: problem ?? `All ${SECOND_REQUESTS.length} requests with other users and invoices got the right answer.` }];
-}
-
-function secondProblem(outcome: ServerOutcome): string | null {
-  if (!outcome.ok) return outcome.error;
-  const failed = checkExchanges(readExchanges(SECOND_DATA, SECOND_REQUESTS, outcome.answers)).find((check) => check.status === 'fail');
-  return failed ? `With other companies, users and invoices, this check fails: ${failed.title}. ${failed.detail}` : null;
+  return withSecondCheck(first, {
+    title: 'The same code works for other companies',
+    success: `All ${SECOND_REQUESTS.length} requests with other users and invoices got the right answer.`,
+    findProblem: () => (second.ok ? firstFailure(checkExchanges(readExchanges(SECOND_DATA, SECOND_REQUESTS, second.answers)), 'other companies, users and invoices') : second.error),
+  });
 }

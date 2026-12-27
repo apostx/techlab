@@ -1,5 +1,4 @@
-import type { ReactNode } from 'react';
-import { MapCard, MapFrame, MapMessage, PlainRow, SourceCard, WithTrace, type MapRow, type MapTable, type TraceText } from '../../../platform/components/MapFrame';
+import { MapCard, MapFrame, MapMessage, PlainRow, SourceCard, WithTrace, type MapRow, type MapTable, type OutputTable, type TraceText } from '../../../platform/components/MapFrame';
 import { JOIN_LAYOUT, joinLines, type Arrival } from './joinLines';
 
 interface SourceRow extends MapRow {
@@ -16,11 +15,7 @@ interface PartRow extends MapRow {
 interface Props {
   source: MapTable<SourceRow> & { instruction: string; rowLabel: string };
   parts: MapTable<PartRow>;
-  output: MapTable & {
-    summary: string;
-    /** Shown in place of the rows, for example while loading. */
-    message?: ReactNode;
-  };
+  output: OutputTable;
   selected: number | null;
   onSelect: (key: number) => void;
   trace: TraceText;

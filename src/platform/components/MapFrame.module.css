@@ -35,6 +35,15 @@ button.row:focus-visible { outline-offset: -3px; }
 .row[aria-pressed='true'], .row[aria-pressed='true']:hover, .row[data-on='true'] { background: var(--trace-tint); font-weight: 600; }
 .row[aria-pressed='true'] i, .row[data-on='true'] i { color: inherit; }
 .gap { height: var(--row); border-top: 1px solid var(--tint-strong); background: var(--tint); }
+.stationHead { display: grid; align-content: center; height: var(--head); padding-inline: 16px; background: var(--tint-strong); }
+.stationHead h2 { font-size: 1rem; font-weight: 600; }
+.stationHead span { overflow: hidden; color: var(--ink-soft); font-family: var(--font); text-overflow: ellipsis; white-space: nowrap; }
+.station { display: grid; gap: 12px; min-height: calc(var(--row) * 3); align-content: start; padding: 14px 16px 16px; overflow-wrap: anywhere; }
+.station > * { min-width: 0; }
+.station p { font-family: var(--font); font-size: 1rem; }
+.station pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.station h3 { font-family: var(--font); font-size: 1rem; font-weight: 600; }
+.station mark { padding: 1px 2px; border-radius: 3px; background: var(--trace-tint); color: inherit; font-weight: 600; }
 .message { padding: 16px; font-family: var(--font); font-size: 1rem; }
 
 .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-content: start; min-width: 0; }

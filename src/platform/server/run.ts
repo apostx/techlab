@@ -1,21 +1,37 @@
 import type { QuickJSContext, QuickJSHandle, QuickJSWASMModule } from 'quickjs-emscripten-core';
-import { APP_JS, DB_JS, MAIN_JS, RECORDER_JS } from './serverFiles';
+import type { Database, SqlJsStatic } from 'sql.js';
+import { APP_JS, DB_JS, MAIN_JS, RECORDER_JS, SQL_JS } from './serverFiles';
 
 export interface ServerRequest {
   method: string;
+  /** With the query string, if there is one. */
   path: string;
   cookies: Record<string, string>;
+  headers?: Record<string, string>;
+  /** Sent as JSON. */
+  body?: unknown;
 }
 
 /**
  * One server with its own files, which answers the requests one after the other.
- * The files can import app.js for routes. With a data.js they can also import db.js to read its tables.
+ * The files can import app.js for routes and db.js for data. Without a database, db.js reads the tables of data.js.
  */
 export interface ServerJob {
   files: Record<string, string>;
   /** The file that registers the routes. Errors in it are reported with their line. */
   entry: string;
   requests: ServerRequest[];
+  /** SQL that creates the database. The code can then run SQL statements with db.js. */
+  database?: string;
+}
+
+/** One statement that the code sent to the database. */
+export interface SqlCall {
+  sql: string;
+  /** Values that were sent apart from the statement, by position or by name. */
+  values: unknown[] | Record<string, unknown>;
+  rows: number;
+  error: string | null;
 }
 
 export interface ServerAnswer {
@@ -27,6 +43,7 @@ export interface ServerAnswer {
   error: string | null;
   /** Ids of the rows that the code read, by table. */
   observed: Record<string, number[]>;
+  sql: SqlCall[];
 }
 
 export type ServerOutcome = { ok: true; answers: ServerAnswer[] } | { ok: false; error: string };
@@ -44,31 +61,42 @@ function locate(text: string, stack: string, entry: string): string {
   return line ? `${text} (${entry}, line ${line})` : text;
 }
 
-/** Creates a new instance of the WebAssembly module. */
-export type EngineFactory = () => Promise<QuickJSWASMModule>;
+export interface Engines {
+  /** Creates a new instance of the WebAssembly module. */
+  createEngine: () => Promise<QuickJSWASMModule>;
+  /** Needed only for jobs with a database. */
+  sqlite?: SqlJsStatic;
+}
 
 /**
  * Starts the server in a new QuickJS engine and sends the requests to it.
  * The engine is used once and never disposed: after some errors QuickJS cannot free its memory
  * and aborts. The garbage collector removes the whole instance instead.
- * The code gets no function of the host: it cannot reach the network, this page or saved data.
+ * The code cannot reach the network, this page or saved data. Its only way out is SQL for its own database in memory.
  */
-export async function runServer(createEngine: EngineFactory, { files, entry, requests }: ServerJob, timeLimitMs = TIME_LIMIT_MS): Promise<ServerOutcome> {
+export async function runServer({ createEngine, sqlite }: Engines, { files, entry, requests, database }: ServerJob, timeLimitMs = TIME_LIMIT_MS): Promise<ServerOutcome> {
   const runtime = (await createEngine()).newRuntime();
   runtime.setMemoryLimit(MEMORY_LIMIT);
   runtime.setMaxStackSize(STACK_LIMIT);
-  const deadline = Date.now() + timeLimitMs;
+  let deadline = Infinity;
   let stopped = false;
   runtime.setInterruptHandler(() => (stopped ||= Date.now() > deadline));
 
-  const modules: Record<string, string> = { ...files, 'recorder.js': RECORDER_JS, 'app.js': APP_JS, 'db.js': DB_JS };
+  const modules: Record<string, string> = { ...files, 'recorder.js': RECORDER_JS, 'app.js': APP_JS, 'db.js': database === undefined ? DB_JS : SQL_JS };
   runtime.setModuleLoader(
     (name) => (Object.hasOwn(modules, name) ? modules[name]! : { error: new Error(`There is no file ${name} on this server`) }),
     (_from, requested) => requested.replace(/^\.\//, ''),
   );
 
   const context = runtime.newContext();
+  const db = database === undefined ? undefined : new sqlite!.Database();
+  deadline = Date.now() + timeLimitMs;
   try {
+    if (db) {
+      db.run(database!);
+      const handler = context.newFunction('__sql', (sql, values) => context.newString(JSON.stringify(runSql(db, context.getString(sql), JSON.parse(context.getString(values))))));
+      context.setProp(context.global, '__sql', handler);
+    }
     run(context, MAIN_JS, 'main.js');
     run(context, `import './${entry}';`, 'start.js');
     const answers = requests.map((request) => {
@@ -81,6 +109,34 @@ export async function runServer(createEngine: EngineFactory, { files, entry, req
   } catch (problem) {
     if (!(problem instanceof ServerError)) return { ok: false, error: CRASHED };
     return { ok: false, error: stopped ? STOPPED : locate(problem.text, problem.stack ?? '', entry) };
+  } finally {
+    db?.close();
+  }
+}
+
+type SqlValues = (string | number | null)[] | Record<string, string | number | null>;
+
+const MAX_ROWS = 1000;
+
+function runSql(db: Database, sql: string, values: SqlValues | null) {
+  try {
+    // db.exec() has no values and can contain several statements.
+    if (values === null) {
+      db.run(sql);
+      return {};
+    }
+    const statement = db.prepare(sql);
+    try {
+      // Named values work with each prefix that SQLite knows.
+      statement.bind(Array.isArray(values) ? values : Object.fromEntries(Object.entries(values).flatMap(([name, value]) => [':', '@', '$'].map((prefix) => [prefix + name, value]))));
+      const rows = [];
+      while (rows.length < MAX_ROWS && statement.step()) rows.push(statement.getAsObject());
+      return { rows, changes: db.getRowsModified(), lastInsertRowid: db.exec('SELECT last_insert_rowid()')[0]!.values[0]![0] };
+    } finally {
+      statement.free();
+    }
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : String(error) };
   }
 }
 

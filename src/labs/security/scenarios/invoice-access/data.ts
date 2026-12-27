@@ -1,4 +1,4 @@
-import type { ServerJob, ServerRequest } from '../../engine/run';
+import type { ServerJob, ServerRequest } from '../../../../platform/server/run';
 
 export interface Customer {
   id: number;

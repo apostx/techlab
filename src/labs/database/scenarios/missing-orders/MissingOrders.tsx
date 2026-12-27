@@ -7,7 +7,7 @@ import { NotAReport, RESULT_TITLE } from '../../components/NotAReport';
 import { ResultTable } from '../../components/ResultTable';
 import { runSql } from '../../engine/client';
 import type { QueryResult } from '../../engine/run';
-import { sqlite } from '../../language';
+import { sqlite } from '../../../../platform/languages/sqlite';
 import { euros } from '../../report';
 import { checkSolution, readReport, type ReportRow } from './checks';
 import { Explanation, HINTS, InterviewRecap, situation, TERMS } from './content';

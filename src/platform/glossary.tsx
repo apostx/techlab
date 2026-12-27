@@ -96,6 +96,34 @@ export const GLOSSARY = {
     short: 'Three HTTP status codes that a server sends when it does not return the requested object. 401: the server does not know who sent the request, so the user has to sign in. 403: the server knows the user, but this user may not perform the action. 404: there is no object at this address.',
     more: 'Some servers also send 404 for an object that exists when the user may not see it. The answer then does not reveal that the object exists.',
   },
+  untrustedInput: {
+    name: 'Untrusted input',
+    short: 'Every value that comes from outside the server. This includes the address, the search text, cookies and headers. A visitor can put any text into them, also without the page of the shop.',
+    more: 'A check in the browser helps users to correct mistakes. It does not protect the server, because a request can be sent without the page.',
+  },
+  like: {
+    name: 'LIKE',
+    short: 'Compares a text with a pattern. In the pattern, % stands for any characters, also for none. The pattern %rope% finds every name that contains rope.',
+    more: 'In SQLite, LIKE does not distinguish between a and A. The character _ stands for exactly one character.',
+    example: "WHERE name LIKE '%rope%'",
+  },
+  sqlText: {
+    name: 'Text and comments in SQL',
+    short: 'In SQL, a text stands between two apostrophes. The first apostrophe starts the text and the next one ends it. Two hyphens start a comment: the database ignores the rest of the line.',
+    more: 'An apostrophe inside a text is written twice. SQL has no backslash for this, unlike JavaScript.',
+    example: "WHERE name = 'Dock rope' -- a comment",
+  },
+  union: {
+    name: 'UNION',
+    short: 'Puts the rows of two queries into one result. Both queries need the same number of columns. The result has the column names of the first query.',
+    example: 'SELECT name FROM products\nUNION\nSELECT name FROM brands',
+  },
+  sqlParameter: {
+    name: 'SQL parameter',
+    short: 'A question mark in an SQL statement that stands for a value. The server sends the value apart from the statement. The database first reads the statement and then uses the value in this place.',
+    more: 'A parameter can stand only for a value, such as a text or a number. It cannot stand for a table, a column or a word like DESC.',
+    example: "db.prepare('SELECT * FROM products WHERE id = ?')\n  .get(4)",
+  },
 } satisfies Record<string, GlossaryEntry>;
 
 export type TermId = keyof typeof GLOSSARY;

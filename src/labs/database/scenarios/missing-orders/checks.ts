@@ -1,3 +1,4 @@
+import { checkResult, firstFailure, withSecondCheck } from '../../../../platform/checks';
 import type { CheckResult } from '../../../../platform/types';
 import type { QueryResult, SqlOutcome } from '../../engine/run';
 import { asNumber, asText, cents, euros, plural, readColumns } from '../../report';
@@ -31,15 +32,9 @@ const TITLES = {
   week: 'No order from another week',
   names: 'Every row has the right customer name',
   total: 'The total matches the payment provider',
-  second: 'The same query works on a second data set',
 } as const;
 
-const result = (id: keyof typeof TITLES, problem: string | null, success: string): CheckResult => ({
-  id,
-  title: TITLES[id],
-  status: problem ? 'fail' : 'pass',
-  detail: problem ?? success,
-});
+const result = (id: keyof typeof TITLES, problem: string | null, success: string) => checkResult(id, TITLES[id], problem, success);
 
 /** Compares a report with the data it was built from. No particular query is expected. */
 export function checkReport(data: DataSet, rows: ReportRow[]): CheckResult[] {
@@ -97,16 +92,16 @@ export function checkSolution(visible: QueryResult | null, second: SqlOutcome): 
   const first = report.ok
     ? checkReport(VISIBLE_DATA, report.rows)
     : (['complete', 'week', 'names', 'total'] as const).map((id) => result(id, report.problem, ''));
-  if (first.some((check) => check.status !== 'pass')) {
-    return [...first, { id: 'second', title: TITLES.second, status: 'waiting', detail: 'Runs when the four checks above pass.' }];
-  }
-  return [...first, result('second', secondProblem(second), 'The report is also correct for eight other orders.')];
+  return withSecondCheck(first, {
+    title: 'The same query works on a second data set',
+    success: 'The report is also correct for eight other orders.',
+    findProblem: () => secondProblem(second),
+  });
 }
 
 function secondProblem(outcome: SqlOutcome): string | null {
   if (!outcome.ok) return `The query stopped with an error: ${outcome.error}`;
   const report = readReport(outcome.result);
   if (!report.ok) return report.problem;
-  const failed = checkReport(SECOND_DATA, report.rows).find((check) => check.status === 'fail');
-  return failed ? `With other orders and customers, this check fails: ${failed.title}. ${failed.detail}` : null;
+  return firstFailure(checkReport(SECOND_DATA, report.rows), 'other orders and customers');
 }

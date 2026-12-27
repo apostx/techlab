@@ -12,6 +12,7 @@ export type Arrival = 'data' | 'notice' | 'nothing';
 
 interface Trace {
   width: number;
+  layout?: MapLayout;
   /** Index of the source row. */
   row: number;
   /** Index of the lookup row that it points to. */
@@ -19,8 +20,8 @@ interface Trace {
   arrival: Arrival;
 }
 
-export function traceLines({ width, row, target, arrival }: Trace): MapDrawing {
-  const { sourceEnd, middleStart, middleEnd, outputStart } = cardEdges(TRACE_LAYOUT, width);
+export function traceLines({ width, layout = TRACE_LAYOUT, row, target, arrival }: Trace): MapDrawing {
+  const { sourceEnd, middleStart, middleEnd, outputStart } = cardEdges(layout, width);
   const start = { x: sourceEnd, y: rowMiddle(row) };
   const goal = { x: outputStart, y: rowMiddle(row) };
 

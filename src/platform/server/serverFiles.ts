@@ -8,7 +8,7 @@ export const RECORDER_JS = `
 let record;
 
 export function startRecord() {
-  record = { status: null, body: null, logs: [], error: null, observed: {} };
+  record = { status: null, body: null, logs: [], error: null, observed: {}, sql: [] };
   globalThis.record = record;
 }
 
@@ -99,9 +99,12 @@ function createResponse(record) {
 export function handle(request) {
   const record = current();
   const res = createResponse(record);
-  const req = { method: request.method, path: request.path, url: request.path, cookies: { ...request.cookies }, params: {}, query: {}, headers: {} };
+  const [path, search = ''] = request.path.split('?');
+  const query = Object.fromEntries(search.split('&').filter(Boolean).map((pair) => pair.split('=').map((part) => decodeURIComponent(part.replaceAll('+', ' ')))));
+  const headers = Object.fromEntries(Object.entries(request.headers ?? {}).map(([name, value]) => [name.toLowerCase(), value]));
+  const req = { method: request.method, path, url: request.path, cookies: { ...request.cookies }, params: {}, query, headers, body: request.body, get: (name) => headers[name.toLowerCase()] };
   const steps = layers.flatMap((layer) => {
-    const params = match(layer, request);
+    const params = match(layer, req);
     return params ? layer.handlers.map((handler) => ({ handler, params })) : [];
   });
 
@@ -147,6 +150,36 @@ function table(name, rows) {
 }
 
 export const db = Object.fromEntries(Object.entries(tables).map(([name, rows]) => [name, table(name, rows)]));
+`;
+
+/** Runs SQL in SQLite. The functions have the same names as in node:sqlite and better-sqlite3. */
+export const SQL_JS = `
+import { current } from './recorder.js';
+
+const runSql = globalThis.__sql;
+delete globalThis.__sql;
+
+function call(sql, params) {
+  if (typeof sql !== 'string') throw new TypeError('The SQL statement must be a text');
+  const named = params?.length === 1 && typeof params[0] === 'object' && params[0] !== null && !Array.isArray(params[0]);
+  const values = named ? params[0] : params?.flat() ?? null;
+  const { error, ...result } = JSON.parse(runSql(sql, JSON.stringify(values)));
+  current().sql.push({ sql, values: values ?? [], rows: result.rows?.length ?? 0, error: error ?? null });
+  if (error) throw new Error(error);
+  return result;
+}
+
+export const db = {
+  prepare: (sql) => ({
+    all: (...params) => call(sql, params).rows,
+    get: (...params) => call(sql, params).rows[0],
+    run: (...params) => {
+      const { changes, lastInsertRowid } = call(sql, params);
+      return { changes, lastInsertRowid };
+    },
+  }),
+  exec: (sql) => void call(sql, null),
+};
 `;
 
 export const MAIN_JS = `

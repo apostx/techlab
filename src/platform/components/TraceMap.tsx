@@ -1,5 +1,4 @@
-import type { ReactNode } from 'react';
-import { Gap, MapCard, MapFrame, MapMessage, PlainRow, SourceCard, WithTrace, type MapRow, type MapTable, type TraceText } from './MapFrame';
+import { AlignedOutput, MapCard, MapFrame, PlainRow, SourceCard, WithTrace, type MapRow, type MapTable, type OutputRow, type OutputTable, type TraceText } from './MapFrame';
 import { TRACE_LAYOUT, traceLines } from './traceLines';
 
 export interface SourceRow extends MapRow {
@@ -7,19 +6,10 @@ export interface SourceRow extends MapRow {
   ref: number | null;
 }
 
-export interface OutputRow extends MapRow {
-  /** The row is an answer without the data, such as a refusal. */
-  notice?: boolean;
-}
-
 interface Props {
   source: MapTable<SourceRow> & { instruction: string; rowLabel: string };
   lookup: MapTable;
-  output: MapTable<OutputRow> & {
-    summary: string;
-    /** Shown in place of the rows, for example while loading. */
-    message?: ReactNode;
-  };
+  output: OutputTable<OutputRow>;
   selected: number | null;
   onSelect: (key: number) => void;
   trace: TraceText;
@@ -28,8 +18,6 @@ interface Props {
 /** Follows one row from a source table, through the table it points to, into the output. */
 export function TraceMap({ source, lookup, output, selected, onSelect, trace }: Props) {
   const outputRows = new Map(output.rows.map((row) => [row.key, row]));
-  const sourceKeys = new Set(source.rows.map((row) => row.key));
-  const extraRows = output.rows.filter((row) => !sourceKeys.has(row.key));
   const selectedRow = source.rows.find((row) => row.key === selected);
 
   function draw(key: number, width: number) {
@@ -53,20 +41,7 @@ export function TraceMap({ source, lookup, output, selected, onSelect, trace }: 
               </ul>
             </MapCard>
           </WithTrace>
-          <MapCard table={output} note={output.summary}>
-            {output.message ? (
-              <MapMessage>{output.message}</MapMessage>
-            ) : (
-              <ul>
-                {/* Each output row stands next to its source row. A gap means that the source row did not arrive. */}
-                {source.rows.map(({ key }) => {
-                  const row = outputRows.get(key);
-                  return row ? <PlainRow key={key} row={row} tracks={output.tracks} on={key === selected} /> : wide && <Gap key={key} />;
-                })}
-                {extraRows.map((row) => <PlainRow key={`extra-${row.key}`} row={row} tracks={output.tracks} />)}
-              </ul>
-            )}
-          </MapCard>
+          <AlignedOutput table={output} sources={source.rows} selected={selected} wide={wide} />
         </>
       )}
     </MapFrame>

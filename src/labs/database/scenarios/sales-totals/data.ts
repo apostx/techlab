@@ -1,4 +1,4 @@
-import { quote } from '../../report';
+import { literal } from '../../../../platform/sql';
 
 export interface Order {
   id: number;
@@ -110,8 +110,8 @@ export function setupScript({ orders, items }: DataSet): string {
   return [
     'PRAGMA foreign_keys = ON;',
     SCHEMA_SQL,
-    ...orders.map(({ id, country, total }) => `INSERT INTO orders VALUES (${id}, ${quote(country)}, ${total});`),
-    ...items.map(({ orderId, product, quantity }, i) => `INSERT INTO order_items VALUES (${i + 1}, ${orderId}, ${quote(product)}, ${quantity});`),
+    ...orders.map(({ id, country, total }) => `INSERT INTO orders VALUES (${id}, ${literal(country)}, ${total});`),
+    ...items.map(({ orderId, product, quantity }, i) => `INSERT INTO order_items VALUES (${i + 1}, ${orderId}, ${literal(product)}, ${quantity});`),
   ].join('\n');
 }
 

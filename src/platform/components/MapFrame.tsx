@@ -138,8 +138,39 @@ export function PlainRow({ row, tracks, on = false }: { row: MapRow; tracks: str
   );
 }
 
-/** Keeps the place of a row that did not arrive. */
-export const Gap = () => <li className={styles.gap} aria-hidden="true" />;
+export interface OutputRow extends MapRow {
+  /** The row is an answer without the data, such as a refusal. */
+  notice?: boolean;
+}
+
+export interface OutputTable<Row = MapRow> extends MapTable<Row> {
+  summary: string;
+  /** Shown in place of the rows, for example while loading. */
+  message?: ReactNode;
+}
+
+/** The output table. Each row stands next to the source row with the same key. */
+export function AlignedOutput({ table, sources, selected, wide }: { table: OutputTable<OutputRow>; sources: MapRow[]; selected: number | null; wide: boolean }) {
+  const rows = new Map(table.rows.map((row) => [row.key, row]));
+  const sourceKeys = new Set(sources.map((row) => row.key));
+  return (
+    <MapCard table={table} note={table.summary}>
+      {table.message ? (
+        <MapMessage>{table.message}</MapMessage>
+      ) : (
+        <ul>
+          {sources.map(({ key }) => {
+            const row = rows.get(key);
+            if (row) return <PlainRow key={key} row={row} tracks={table.tracks} on={key === selected} />;
+            // A gap means that the source row did not arrive.
+            return wide && <li key={key} className={styles.gap} aria-hidden="true" />;
+          })}
+          {table.rows.filter((row) => !sourceKeys.has(row.key)).map((row) => <PlainRow key={`extra-${row.key}`} row={row} tracks={table.tracks} />)}
+        </ul>
+      )}
+    </MapCard>
+  );
+}
 
 export const MapMessage = ({ children }: { children: ReactNode }) => <div className={styles.message}>{children}</div>;
 
@@ -160,4 +191,17 @@ export function WithTrace({ trace, children }: { trace: TraceText | null; childr
 
 function Cells({ row }: { row: MapRow }) {
   return row.cells.map((cell, i) => <span key={i}>{cell ?? <i>NULL</i>}</span>);
+}
+
+/** A step on the map that is not a table. */
+export function Station({ title, note, children }: { title: string; note: string; children: ReactNode }) {
+  return (
+    <section className={styles.card} aria-label={title}>
+      <div className={styles.stationHead}>
+        <h2>{title}</h2>
+        <span>{note}</span>
+      </div>
+      <div className={styles.station}>{children}</div>
+    </section>
+  );
 }
