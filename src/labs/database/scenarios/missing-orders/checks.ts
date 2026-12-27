@@ -1,7 +1,8 @@
 import { checkResult, firstFailure, withSecondCheck } from '../../../../platform/checks';
+import { plural } from '../../../../platform/text';
 import type { CheckResult } from '../../../../platform/types';
 import type { QueryResult, SqlOutcome } from '../../engine/run';
-import { asNumber, asText, cents, euros, plural, readColumns } from '../../report';
+import { asNumber, asText, cents, euros, readColumns } from '../../report';
 import { inWeek, SECOND_DATA, VISIBLE_DATA, type DataSet } from './data';
 
 export interface ReportRow {

@@ -18,8 +18,10 @@ export interface ServerRequest {
  */
 export interface ServerJob {
   files: Record<string, string>;
-  /** The file that registers the routes. Errors in it are reported with their line. */
+  /** The file that registers the routes. */
   entry: string;
+  /** The file of the learner, if this is not the entry. Errors in it are reported with their line. */
+  solution?: string;
   requests: ServerRequest[];
   /** SQL that creates the database. The code can then run SQL statements with db.js. */
   database?: string;
@@ -56,9 +58,9 @@ export const CRASHED = 'The server crashed. Check your code for a function that 
 export const STOPPED = `The server was stopped after ${TIME_LIMIT_MS / 1000} second. Check your code for a loop that never ends.`;
 
 /** Adds the line in the learner's file to an error message. */
-function locate(text: string, stack: string, entry: string): string {
-  const line = stack.split(`${entry}:`)[1]?.match(/^\d+/)?.[0];
-  return line ? `${text} (${entry}, line ${line})` : text;
+function locate(text: string, stack: string, file: string): string {
+  const line = stack.split(`${file}:`)[1]?.match(/^\d+/)?.[0];
+  return line ? `${text} (${file}, line ${line})` : text;
 }
 
 export interface Engines {
@@ -74,7 +76,7 @@ export interface Engines {
  * and aborts. The garbage collector removes the whole instance instead.
  * The code cannot reach the network, this page or saved data. Its only way out is SQL for its own database in memory.
  */
-export async function runServer({ createEngine, sqlite }: Engines, { files, entry, requests, database }: ServerJob, timeLimitMs = TIME_LIMIT_MS): Promise<ServerOutcome> {
+export async function runServer({ createEngine, sqlite }: Engines, { files, entry, solution = entry, requests, database }: ServerJob, timeLimitMs = TIME_LIMIT_MS): Promise<ServerOutcome> {
   const runtime = (await createEngine()).newRuntime();
   runtime.setMemoryLimit(MEMORY_LIMIT);
   runtime.setMaxStackSize(STACK_LIMIT);
@@ -102,13 +104,13 @@ export async function runServer({ createEngine, sqlite }: Engines, { files, entr
     const answers = requests.map((request) => {
       run(context, `serve(${JSON.stringify(JSON.stringify(request))})`, 'request.js', 'global');
       const record = JSON.parse(run(context, 'JSON.stringify(record)', 'record.js', 'global') as string);
-      return { ...record, error: record.error && locate(record.error.text, record.error.stack, entry) };
+      return { ...record, error: record.error && locate(record.error.text, record.error.stack, solution) };
     });
     // An async handler can catch the interruption and still answer.
     return stopped ? { ok: false, error: STOPPED } : { ok: true, answers };
   } catch (problem) {
     if (!(problem instanceof ServerError)) return { ok: false, error: CRASHED };
-    return { ok: false, error: stopped ? STOPPED : locate(problem.text, problem.stack ?? '', entry) };
+    return { ok: false, error: stopped ? STOPPED : locate(problem.text, problem.stack ?? '', solution) };
   } finally {
     db?.close();
   }

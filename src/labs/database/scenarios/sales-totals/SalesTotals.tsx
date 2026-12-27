@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Inspector, Workbench } from '../../../../platform/components/Workbench';
+import { plural } from '../../../../platform/text';
 import { useScenario, type Evaluation } from '../../../../platform/useScenario';
 import { RunError } from '../../../../platform/worker/client';
 import { JoinMap } from '../../components/JoinMap';
@@ -9,7 +10,7 @@ import { ResultTable } from '../../components/ResultTable';
 import { runSql } from '../../engine/client';
 import type { QueryResult } from '../../engine/run';
 import { sqlite } from '../../../../platform/languages/sqlite';
-import { cents, euros, plural } from '../../report';
+import { cents, euros } from '../../report';
 import { checkSolution, measureAddition, readReport, type Addition, type Report } from './checks';
 import { Explanation, HINTS, InterviewRecap, situation, TERMS } from './content';
 import { SCHEMA_SQL, SECOND_DATA, setupScript, START_SQL, VISIBLE_DATA, withoutOrder, type Order } from './data';

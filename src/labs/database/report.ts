@@ -21,4 +21,3 @@ export const asText = (value: SqlValue) => (value === null ? null : String(value
 /** Amounts are compared in cents, because sums of decimal numbers are not exact. */
 export const cents = (amount: number) => Math.round(amount * 100);
 export const euros = (amount: number) => `€${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-export const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;

@@ -24,6 +24,9 @@ const print = (value) => {
   return JSON.stringify(value) ?? String(value);
 };
 const log = (...values) => void record?.logs.push(values.map(print).join(' '));
+globalThis.URL = class URL {
+  constructor() { throw new Error('This small server has no URL class. Look at the text of the address instead'); }
+};
 globalThis.console = { log, info: log, warn: log, error: log, debug: log };
 `;
 

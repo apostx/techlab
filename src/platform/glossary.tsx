@@ -124,6 +124,78 @@ export const GLOSSARY = {
     more: 'A parameter can stand only for a value, such as a text or a number. It cannot stand for a table, a column or a word like DESC.',
     example: "db.prepare('SELECT * FROM products WHERE id = ?')\n  .get(4)",
   },
+  htmlParsing: {
+    name: 'How a browser reads HTML',
+    short: 'The browser reads the HTML from start to end and builds the elements of the page. The character < followed by a letter starts an element, for example <p>. Everything else between the elements is text.',
+    more: 'The browser does not report unknown elements. It adds them to the page, and they have no effect.',
+  },
+  eventAttribute: {
+    name: 'Event attribute',
+    short: 'An attribute whose name starts with on, such as onclick. Its value is JavaScript. The browser runs it when the event happens, for example when the user clicks on the element.',
+    more: 'Some events need no user. For example, onerror of an image runs when the image cannot be loaded.',
+    example: '<button onclick="save()">Save</button>',
+  },
+  characterReference: {
+    name: 'Character reference',
+    short: 'A way to write a character in HTML that otherwise has a special meaning. The browser shows &lt; as the character <, and does not start an element there.',
+    more: 'These are the most important ones: &amp; for &, &lt; for <, &gt; for >, &quot; for " and &#39; for an apostrophe.',
+    example: '<p>Write &lt;br&gt; for a new line.</p>',
+  },
+  urlScheme: {
+    name: 'URL scheme',
+    short: 'The part of an address before the first colon. It tells the browser what to do with the address. Web pages use http or https, and mailto opens an email program.',
+    more: 'Capital letters make no difference: HTTPS and https are the same scheme.',
+  },
+  jwt: {
+    name: 'JSON Web Token (JWT)',
+    short: 'A text that says who the user is. The sign-in service creates it, and the app sends it with every request. It has three parts with a dot between them: the header, the payload with the data, and the signature.',
+    more: 'The first two parts are JSON in Base64url. This is a way to write data with letters and digits. It is not encryption: everyone who has the token can read and change them.',
+  },
+  claims: {
+    name: 'Claims',
+    short: 'The values in the payload of a token. sub is the id of the user, aud is the service that the token is for, iat is the time when it was created, and exp is the time when it ends.',
+    more: 'The times are in seconds since 1 January 1970. Date.now() returns milliseconds.',
+    example: '{ "sub": "u7", "aud": "bookings",\n  "iat": 1767258000, "exp": 1767286800 }',
+  },
+  signature: {
+    name: 'Signature',
+    short: 'A value that is calculated from the header, the payload and a secret key. If one character of the payload changes, the calculation gives another value. Without the key, nobody can calculate the right one.',
+    more: 'HS256 is a method that uses the same key to create and to check a signature. With RS256 or ES256, a service signs with a private key, and all others check with a public key.',
+  },
+  bearerToken: {
+    name: 'Authorization header',
+    short: 'The part of a request that carries the token. It contains the word Bearer, a space and the token. The server treats everyone who sends a token as its owner, so tokens must stay secret.',
+    example: 'Authorization: Bearer eyJhbGciOi…',
+  },
+  tryCatch: {
+    name: 'Errors in middleware',
+    short: 'If a function throws an error and nobody catches it, Express answers with status 500. With try and catch, the middleware can send another status, such as 401.',
+    example: 'try {\n  order = parseOrder(req.body);\n} catch {\n  return res.sendStatus(400);\n}',
+  },
+  apiKey: {
+    name: 'API key',
+    short: 'A secret text that a program sends with each request to another service. The service then knows which customer the request belongs to. It cannot see who really sends it.',
+    more: 'A service often allows several keys for one customer. Each program can then have its own key.',
+  },
+  revoke: {
+    name: 'Revoke a key',
+    short: 'To end a key at the service that issued it. From this moment, the service refuses every request with this key, no matter who sends it.',
+  },
+  environmentVariable: {
+    name: 'Environment variable',
+    short: 'A named value that a server gives to a program when the program starts. In Node.js, the program reads it with process.env. The value is saved on the server and not in the code.',
+    more: 'If the value changes later, a program that is already running keeps the old one.',
+    example: 'const key = process.env.PAYMENT_KEY;',
+  },
+  gitHistory: {
+    name: 'Git history',
+    short: 'Git saves every commit with the content of all files at that time. A new commit does not remove the older ones. Everyone who has a copy of the repository can open them.',
+  },
+  auditLog: {
+    name: 'Audit log',
+    short: 'A list of actions that a service writes by itself: when, from which address and with which key somebody did something. It shows what happened, also when nobody noticed it at the time.',
+    more: 'An IP address does not prove who acted. It helps to separate the known servers and offices from others.',
+  },
 } satisfies Record<string, GlossaryEntry>;
 
 export type TermId = keyof typeof GLOSSARY;

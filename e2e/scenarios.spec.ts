@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test';
 import * as unsafeSearch from '../src/labs/security/scenarios/unsafe-search/solutions';
+import * as leakedCredential from '../src/labs/security/scenarios/leaked-credential/solutions';
+import * as tokenValidation from '../src/labs/security/scenarios/token-validation/solutions';
+import * as unsafeComments from '../src/labs/security/scenarios/unsafe-comments/solutions';
 import { runSolution, score, watchExternalRequests } from './helpers';
 
 interface Course {
@@ -26,6 +29,36 @@ const COURSES: Course[] = [
     trace: { row: "Trace search x' UNION SELECT id, name, email FROM customers --", text: 'The database returned 3 rows. The visitor received 3 customers.' },
     wrong: { code: unsafeSearch.REMOVES_APOSTROPHES, passes: 4, feedback: "does not find: Captain's chair." },
     fixed: { code: unsafeSearch.FIXED, trace: 'The database returned 0 rows. The visitor received status 200 and no data.' },
+  },
+  {
+    path: '#/security/unsafe-comments',
+    title: 'Unsafe comment rendering',
+    editor: 'Server code for comments',
+    runButton: 'Load comments',
+    start: [1, 5],
+    trace: { row: 'Trace comment Nova Yum <img src="x" onerror="alert(1)">', text: 'The browser also found the element img, the attribute src and the attribute onerror, which the author typed.' },
+    wrong: { code: unsafeComments.ENCODES_ONLY, passes: 3, feedback: 'The name Vic links to javascript:alert(1), which is not a web address.' },
+    fixed: { code: unsafeComments.FIXED, trace: 'Readers see the name and the text exactly as typed.' },
+  },
+  {
+    path: '#/security/token-validation',
+    title: 'Incorrect token validation',
+    editor: 'Server code for tokens',
+    runButton: 'Send requests',
+    start: [2, 6],
+    trace: { row: 'Trace request Mara’s token, changed to u8', text: 'The server sent the bookings of Nils.' },
+    wrong: { code: tokenValidation.NO_AUDIENCE, passes: 4, feedback: 'The request “Mara’s newsletter token” received the bookings of Mara.' },
+    fixed: { code: tokenValidation.FIXED, trace: 'The server sent status 401 and no bookings.' },
+  },
+  {
+    path: '#/security/leaked-credential',
+    title: 'Leaked application credential',
+    editor: 'Plan',
+    runButton: 'Run the plan',
+    start: [2, 4],
+    trace: { row: 'Show step 1 commit config.json', text: 'Customers cannot pay. The stranger knows key-1 and key-3, and the provider accepts them.' },
+    wrong: { code: leakedCredential.FORGETS_KEY, passes: 3, feedback: 'The stranger can still use key-3.' },
+    fixed: { code: leakedCredential.FIXED, trace: 'Customers can pay, because the server uses key-1.' },
   },
 ];
 

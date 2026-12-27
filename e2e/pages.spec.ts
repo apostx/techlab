@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 /** Width of the content beyond the screen. */
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-const SCENARIOS = ['#/database/missing-orders', '#/database/sales-totals', '#/security/invoice-access', '#/security/unsafe-search'];
+const SCENARIOS = ['#/database/missing-orders', '#/database/sales-totals', '#/security/invoice-access', '#/security/unsafe-search', '#/security/unsafe-comments', '#/security/token-validation', '#/security/leaked-credential'];
 
 for (const path of ['./', ...SCENARIOS, '#/no/such-page']) {
   test(`${path} fits the screen`, async ({ page }) => {
@@ -32,7 +32,7 @@ for (const path of SCENARIOS) for (const moment of ['before', 'after']) {
     if (moment === 'before') await page.addInitScript(freezeObservers);
     await page.goto(path);
     for (const hint of ['clue', 'direction', 'walkthrough']) await page.getByRole('button', { name: `Show the ${hint}` }).click();
-    await page.getByRole('button', { name: /^Trace/ }).nth(1).click();
+    await page.getByRole('button', { name: /^(Trace|Show step)/ }).nth(1).click();
     for (const width of [320, 412, 720, 820, 1130, 1240, 1920]) {
       await page.setViewportSize({ width, height: 900 });
       if (moment === 'before') expect(await overflow(page), `at ${width} px`).toBeLessThanOrEqual(0);

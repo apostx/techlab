@@ -8,13 +8,12 @@ import { js } from '../../../../platform/languages/js';
 import { sqlite } from '../../../../platform/languages/sqlite';
 import type { SqlCall } from '../../../../platform/server/run';
 import { dedent } from '../../../../platform/sql';
+import { plural } from '../../../../platform/text';
 import { useScenario, type Evaluation } from '../../../../platform/useScenario';
 import { RunError } from '../../../../platform/worker/client';
 import { checkSolution, readSearches, type Search } from './checks';
 import { Explanation, HINTS, InterviewRecap, situation, TERMS } from './content';
 import { SCHEMA_SQL, SECOND_DATA, searchPath, serverJob, START_JS, VISIBLE_DATA } from './data';
-
-const plural = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`;
 
 async function evaluate(code: string): Promise<Evaluation<Search[]>> {
   const [visible, second] = await runServersWithSqlite([serverJob(code, VISIBLE_DATA), serverJob(code, SECOND_DATA)]);
@@ -91,15 +90,14 @@ export default function UnsafeSearch() {
 /** One statement, with the input of the visitor marked wherever it appears. */
 function Statement({ call, input }: { call: SqlCall; input: string }) {
   const sql = dedent(call.sql);
-  const escaped = input.replaceAll("'", "''");
   const values = Object.values(call.values).map(String);
   return (
     <>
-      <pre><Marked text={sql} part={sql.includes(input) ? input : escaped} /></pre>
+      <pre><Marked text={sql} parts={[input, input.replaceAll("'", "''")]} /></pre>
       {values.length > 0 && (
         <div>
           <h3>{values.length === 1 ? 'Value, sent apart from the statement' : 'Values, sent apart from the statement'}</h3>
-          {values.map((value, i) => <pre key={i}><Marked text={value} part={input} /></pre>)}
+          {values.map((value, i) => <pre key={i}><Marked text={value} parts={[input]} /></pre>)}
         </div>
       )}
     </>

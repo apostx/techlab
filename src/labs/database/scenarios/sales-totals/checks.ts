@@ -1,7 +1,8 @@
 import { checkResult, firstFailure, withSecondCheck } from '../../../../platform/checks';
+import { list, plural } from '../../../../platform/text';
 import type { CheckResult } from '../../../../platform/types';
 import type { QueryResult, SqlOutcome } from '../../engine/run';
-import { asNumber, asText, cents, euros, plural, readColumns } from '../../report';
+import { asNumber, asText, cents, euros, readColumns } from '../../report';
 import { SECOND_DATA, VISIBLE_DATA, type DataSet, type Order } from './data';
 
 export interface ReportRow {
@@ -49,8 +50,6 @@ const TITLES = {
 } as const;
 
 const result = (id: keyof typeof TITLES, problem: string | null, success: string) => checkResult(id, TITLES[id], problem, success);
-
-const list = (names: string[]) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
 
 /** Compares a report with the data it was built from. No particular query is expected. */
 export function checkReport(data: DataSet, rows: ReportRow[]): CheckResult[] {
