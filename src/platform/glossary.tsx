@@ -242,6 +242,27 @@ export const GLOSSARY = {
     name: 'USE TEMP B-TREE',
     short: 'A line in the plans of SQLite. It means that SQLite puts all rows that it found into a temporary sorted list, because it did not read them in the right order. Only after the last row can it return the first one.',
   },
+  uniqueConstraint: {
+    name: 'Unique constraint',
+    short: 'A rule for a table: no two rows can have the same value in a column. If a program tries to save such a row, the database refuses it with an error. In SQLite and most other databases, you can create the rule as a unique index.',
+    more: 'The rule can also cover several columns. Then two rows may be equal in one of them, but not in all.',
+    example: 'CREATE UNIQUE INDEX users_email\nON users (email);',
+  },
+  uniqueNull: {
+    name: 'NULL in a unique column',
+    short: 'A unique constraint does not compare rows with NULL. Many rows can have NULL in the column, because NULL means that there is no value.',
+    more: 'GROUP BY works differently: it puts all rows with NULL into one group. SQL Server also differs, it allows only one NULL in a unique column.',
+  },
+  atLeastOnce: {
+    name: 'Repeated messages',
+    short: 'A sender cannot know whether a message was lost or only the answer. To be safe, it sends the message again until it gets an answer. The receiver can therefore get the same message several times.',
+    more: 'This is called “at least once” delivery. Payment providers and message queues work in this way.',
+  },
+  having: {
+    name: 'HAVING',
+    short: 'A condition for groups. WHERE removes rows before GROUP BY builds the groups, and HAVING removes groups after that.',
+    example: 'SELECT city, COUNT(*)\nFROM shops\nGROUP BY city\nHAVING COUNT(*) > 5',
+  },
 } satisfies Record<string, GlossaryEntry>;
 
 export type TermId = keyof typeof GLOSSARY;

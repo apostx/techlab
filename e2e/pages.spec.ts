@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 /** Width of the content beyond the screen. */
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-const SCENARIOS = ['#/database/missing-orders', '#/database/sales-totals', '#/database/slow-order-history', '#/security/invoice-access', '#/security/unsafe-search', '#/security/unsafe-comments', '#/security/token-validation', '#/security/leaked-credential', '#/security/service-access'];
+const SCENARIOS = ['#/database/missing-orders', '#/database/sales-totals', '#/database/slow-order-history', '#/database/duplicate-records', '#/security/invoice-access', '#/security/unsafe-search', '#/security/unsafe-comments', '#/security/token-validation', '#/security/leaked-credential', '#/security/service-access'];
 
 for (const path of ['./', ...SCENARIOS, '#/no/such-page']) {
   test(`${path} fits the screen`, async ({ page }) => {

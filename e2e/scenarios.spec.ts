@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import * as unsafeSearch from '../src/labs/security/scenarios/unsafe-search/solutions';
+import * as duplicateRecords from '../src/labs/database/scenarios/duplicate-records/solutions';
 import * as slowOrderHistory from '../src/labs/database/scenarios/slow-order-history/solutions';
 import * as leakedCredential from '../src/labs/security/scenarios/leaked-credential/solutions';
 import * as serviceAccess from '../src/labs/security/scenarios/service-access/solutions';
@@ -81,6 +82,16 @@ const COURSES: Course[] = [
     trace: { row: 'Trace request history, customer 7', text: 'SQLite read 20,000 rows and returned 20. Before it could return the first one, it had to sort all orders that it found.' },
     wrong: { code: slowOrderHistory.CUSTOMER_ONLY, passes: 2, feedback: /For “history, customer 7”, SQLite read 6,\d\d\d rows to return 20\./ },
     fixed: { code: slowOrderHistory.FIXED, trace: 'SQLite read 20 rows and returned 20.' },
+  },
+  {
+    path: '#/database/duplicate-records',
+    title: 'Duplicate payment records',
+    editor: 'Script for the table',
+    runButton: 'Run script',
+    start: [1, 4],
+    trace: { row: 'Trace message 3 card P-502 72 25.00', text: 'It repeats an earlier message. Order 72 has a total of €25.00, and the table shows €50.00 for it.' },
+    wrong: { code: duplicateRecords.LOSES_CASH, passes: 2, feedback: 'The cash payment of €10.00 for order 73 is not in the table any more.' },
+    fixed: { code: duplicateRecords.FIXED, trace: 'It repeats an earlier message. Your script removed its row.' },
   },
 ];
 
