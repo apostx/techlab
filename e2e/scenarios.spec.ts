@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import * as unsafeSearch from '../src/labs/security/scenarios/unsafe-search/solutions';
+import * as accountBalance from '../src/labs/database/scenarios/account-balance/solutions';
 import * as duplicateRecords from '../src/labs/database/scenarios/duplicate-records/solutions';
 import * as slowOrderHistory from '../src/labs/database/scenarios/slow-order-history/solutions';
 import * as leakedCredential from '../src/labs/security/scenarios/leaked-credential/solutions';
@@ -92,6 +93,16 @@ const COURSES: Course[] = [
     trace: { row: 'Trace message 3 card P-502 72 25.00', text: 'It repeats an earlier message. Order 72 has a total of €25.00, and the table shows €50.00 for it.' },
     wrong: { code: duplicateRecords.LOSES_CASH, passes: 2, feedback: 'The cash payment of €10.00 for order 73 is not in the table any more.' },
     fixed: { code: duplicateRecords.FIXED, trace: 'It repeats an earlier message. Your script removed its row.' },
+  },
+  {
+    path: '#/database/account-balance',
+    title: 'Inconsistent account balance',
+    editor: 'Server code for transfers',
+    runButton: 'Send transfers',
+    start: [2, 5],
+    trace: { row: 'Trace transfer 2 Nora Lia €50.00', text: 'The server answered with status 500. €50.00 disappeared.' },
+    wrong: { code: accountBalance.NO_ROLLBACK, passes: 1, feedback: 'Transfer 2 failed, but €50.00 disappeared.' },
+    fixed: { code: accountBalance.FIXED, trace: 'The server answered with status 500. The database is the same as before.' },
   },
 ];
 

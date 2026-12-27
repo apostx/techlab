@@ -148,4 +148,47 @@ app.get('/broken', (req, res) => res.json(db.prepare('SELEC 1').all()));`,
     const code = "app.get('/', (req, res) => res.json(['fetch', 'process', 'require', 'localStorage', 'indexedDB', 'WebSocket', 'postMessage', 'document', '__sql'].filter((name) => name in globalThis)));";
     expect(await answers(code)).toMatchObject([{ body: '[]' }]);
   });
+
+  it('reports the state after each request, and an open transaction', async () => {
+    const outcome = await runServer({ ...engines, sqlite: await initSqlJs() }, {
+      files: {
+        'routes.js': `import { app } from './app.js';
+import { db } from './db.js';
+let started = 0;
+started += 1;
+const add = db.prepare('INSERT INTO t (id) VALUES (?)');
+app.post('/two', (req, res) => { add.run(1); add.run(2); res.json(started); });
+app.post('/begin', (req, res) => { db.exec('BEGIN'); res.json(add.run(3).changes); });
+app.post('/end', (req, res) => { db.exec('ROLLBACK'); res.json(started); });
+app.post('/both', (req, res) => {
+  try { db.transaction(() => { db.exec('INSERT INTO t VALUES (4)'); add.run(req.body.id); })(); } catch { console.log('caught'); }
+  finally { res.json('done'); }
+});`,
+      },
+      entry: 'routes.js',
+      database: 'CREATE TABLE t (id INTEGER PRIMARY KEY);',
+      inspect: { rows: 'SELECT id FROM t' },
+      requests: [
+        { path: '/two', powerCut: true },
+        { path: '/begin' },
+        { path: '/two', powerCut: true },
+        { path: '/end' },
+        { path: '/both', body: { id: 5 }, powerCut: true },
+        { path: '/both', body: { id: 1 } },
+        { path: '/both', body: { id: 5 } },
+      ].map((request) => ({ method: 'POST', cookies: {}, ...request })),
+    });
+    if (!outcome.ok) throw new Error(outcome.error);
+    expect(outcome.answers.map(({ status, body, logs, powerCut, openTransaction, state }) => [status, body, logs, powerCut, openTransaction, state!.rows!.map(({ id }) => id)])).toEqual([
+      [null, null, [], true, false, [1]],
+      [200, '1', [], undefined, true, [1, 3]],
+      // The first statement fails, so nothing changes and the power stays on.
+      [500, '{"error":"Internal server error"}', [], false, true, [1, 3]],
+      [200, '1', [], undefined, false, [1]],
+      [null, null, [], true, false, [1]],
+      [200, '"done"', ['caught'], undefined, false, [1]],
+      [200, '"done"', [], undefined, false, [1, 4, 5]],
+    ]);
+    expect(outcome.answers[6]!.sql.map(({ sql, changes }) => [sql, changes])).toEqual([['BEGIN', 0], ['INSERT INTO t VALUES (4)', 1], ['INSERT INTO t (id) VALUES (?)', 1], ['COMMIT', 0]]);
+  });
 });

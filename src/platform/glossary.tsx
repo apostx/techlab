@@ -263,6 +263,21 @@ export const GLOSSARY = {
     short: 'A condition for groups. WHERE removes rows before GROUP BY builds the groups, and HAVING removes groups after that.',
     example: 'SELECT city, COUNT(*)\nFROM shops\nGROUP BY city\nHAVING COUNT(*) > 5',
   },
+  transaction: {
+    name: 'Transaction',
+    short: 'A group of statements that the database handles as one unit. BEGIN starts it. Until it ends, its changes are not saved for good. Without BEGIN, each statement is a transaction of its own.',
+    example: 'BEGIN;\nDELETE FROM seats WHERE show = 5;\nDELETE FROM shows WHERE id = 5;\nCOMMIT;',
+  },
+  commitRollback: {
+    name: 'COMMIT and ROLLBACK',
+    short: 'The two ways to end a transaction. COMMIT saves all its changes. ROLLBACK removes them, as if the statements after BEGIN had never run.',
+    more: 'A connection to SQLite can have only one open transaction. If the code sends BEGIN again before the end, SQLite reports an error.',
+  },
+  checkConstraint: {
+    name: 'CHECK constraint',
+    short: 'A rule for the values in a row. The database refuses each statement that would break it, and reports an error.',
+    example: 'CREATE TABLE seats (\n  id  INTEGER PRIMARY KEY,\n  row INTEGER CHECK (row <= 40)\n);',
+  },
 } satisfies Record<string, GlossaryEntry>;
 
 export type TermId = keyof typeof GLOSSARY;

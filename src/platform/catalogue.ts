@@ -19,7 +19,7 @@ export const LABS: Lab[] = [
       },
       { id: 'slow-order-history', title: 'Slow order history API', concepts: 'Indexes, query execution plans, filtering and sorting', load: () => import('../labs/database/scenarios/slow-order-history/SlowOrderHistory') },
       { id: 'duplicate-records', title: 'Duplicate payment records', concepts: 'Unique constraints, data integrity', load: () => import('../labs/database/scenarios/duplicate-records/DuplicateRecords') },
-      { id: 'account-balance', title: 'Inconsistent account balance', concepts: 'Transactions, atomicity, rollback' },
+      { id: 'account-balance', title: 'Inconsistent account balance', concepts: 'Transactions, atomicity, rollback', load: () => import('../labs/database/scenarios/account-balance/AccountBalance') },
       { id: 'concurrent-updates', title: 'Concurrent updates', concepts: 'Isolation, locking, lost updates' },
     ],
     branch: {

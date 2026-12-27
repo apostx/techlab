@@ -7,6 +7,17 @@ export const literal = (value: SqlValue) => (typeof value === 'string' ? `'${val
 export const insertRows = (table: string, rows: Record<string, SqlValue>[]) =>
   rows.map((row) => `INSERT INTO ${table} (${Object.keys(row).join(', ')}) VALUES (${Object.values(row).map(literal).join(', ')});`).join('\n');
 
+/** Shows a statement with its values in place of the parameters. Only for reading: the database gets both separately. */
+export function fillIn(sql: string, values: unknown[] | Record<string, unknown>): string {
+  let next = 0;
+  // Leaves texts in quotes alone, because they can contain the same characters.
+  return sql.replace(/'(?:[^']|'')*'|\?|[:@$]([a-z_]\w*)/gi, (match, name?: string) => {
+    if (match.startsWith("'")) return match;
+    const value = Array.isArray(values) ? (match === '?' ? values[next++] : undefined) : values[name ?? ''];
+    return value === undefined ? match : literal(value as SqlValue);
+  });
+}
+
 /** Removes the indentation that a statement has in the source code around it. */
 export function dedent(sql: string): string {
   const lines = sql.replace(/^\s*\n/, '').trimEnd().split('\n');

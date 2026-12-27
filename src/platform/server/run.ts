@@ -10,6 +10,8 @@ export interface ServerRequest {
   headers?: Record<string, string>;
   /** Sent as JSON. */
   body?: unknown;
+  /** The server loses power right after its first statement that changes data, and starts again before the next request. */
+  powerCut?: boolean;
 }
 
 /**
@@ -25,6 +27,8 @@ export interface ServerJob {
   requests: ServerRequest[];
   /** SQL that creates the database. The code can then run SQL statements with db.js. */
   database?: string;
+  /** Queries that the page runs after each request, by name. The code does not see them. */
+  inspect?: Record<string, string>;
 }
 
 /** One statement that the code sent to the database. */
@@ -33,6 +37,8 @@ export interface SqlCall {
   /** Values that were sent apart from the statement, by position or by name. */
   values: unknown[] | Record<string, unknown>;
   rows: number;
+  /** Number of rows that the statement added, changed or deleted. */
+  changes: number;
   error: string | null;
 }
 
@@ -46,7 +52,15 @@ export interface ServerAnswer {
   /** Ids of the rows that the code read, by table. */
   observed: Record<string, number[]>;
   sql: SqlCall[];
+  /** The server lost its power during this request. */
+  powerCut?: boolean;
+  /** The code started a transaction and did not end it. */
+  openTransaction?: boolean;
+  /** Results of the queries in "inspect". */
+  state?: Record<string, Row[]>;
 }
+
+export type Row = Record<string, string | number | null>;
 
 export type ServerOutcome = { ok: true; answers: ServerAnswer[] } | { ok: false; error: string };
 
@@ -76,36 +90,66 @@ export interface Engines {
  * and aborts. The garbage collector removes the whole instance instead.
  * The code cannot reach the network, this page or saved data. Its only way out is SQL for its own database in memory.
  */
-export async function runServer({ createEngine, sqlite }: Engines, { files, entry, solution = entry, requests, database }: ServerJob, timeLimitMs = TIME_LIMIT_MS): Promise<ServerOutcome> {
-  const runtime = (await createEngine()).newRuntime();
-  runtime.setMemoryLimit(MEMORY_LIMIT);
-  runtime.setMaxStackSize(STACK_LIMIT);
+export async function runServer({ createEngine, sqlite }: Engines, { files, entry, solution = entry, requests, database, inspect }: ServerJob, timeLimitMs = TIME_LIMIT_MS): Promise<ServerOutcome> {
   let deadline = Infinity;
   let stopped = false;
-  runtime.setInterruptHandler(() => (stopped ||= Date.now() > deadline));
+  let power: 'on' | 'cut after the next change' | 'off' = 'on';
+  const isOff = () => power === 'off';
 
   const modules: Record<string, string> = { ...files, 'recorder.js': RECORDER_JS, 'app.js': APP_JS, 'db.js': database === undefined ? DB_JS : SQL_JS };
-  runtime.setModuleLoader(
-    (name) => (Object.hasOwn(modules, name) ? modules[name]! : { error: new Error(`There is no file ${name} on this server`) }),
-    (_from, requested) => requested.replace(/^\.\//, ''),
-  );
-
-  const context = runtime.newContext();
   const db = database === undefined ? undefined : new sqlite!.Database();
-  deadline = Date.now() + timeLimitMs;
-  try {
+
+  function start(engine: QuickJSWASMModule): QuickJSContext {
+    const runtime = engine.newRuntime();
+    runtime.setMemoryLimit(MEMORY_LIMIT);
+    runtime.setMaxStackSize(STACK_LIMIT);
+    runtime.setInterruptHandler(() => isOff() || (stopped ||= Date.now() > deadline));
+    runtime.setModuleLoader(
+      (name) => (Object.hasOwn(modules, name) ? modules[name]! : { error: new Error(`There is no file ${name} on this server`) }),
+      (_from, requested) => requested.replace(/^\.\//, ''),
+    );
+    const context = runtime.newContext();
     if (db) {
-      db.run(database!);
-      const handler = context.newFunction('__sql', (sql, values) => context.newString(JSON.stringify(runSql(db, context.getString(sql), JSON.parse(context.getString(values))))));
+      const handler = context.newFunction('__sql', (sql, values) => {
+        const result = runSql(db, context.getString(sql), JSON.parse(context.getString(values)));
+        if (power !== 'on' && result.changed > 0) power = 'off';
+        return context.newString(JSON.stringify({ ...result, off: isOff() }));
+      });
       context.setProp(context.global, '__sql', handler);
     }
     run(context, MAIN_JS, 'main.js');
     run(context, `import './${entry}';`, 'start.js');
-    const answers = requests.map((request) => {
-      run(context, `serve(${JSON.stringify(JSON.stringify(request))})`, 'request.js', 'global');
+    return context;
+  }
+
+  try {
+    const engine = await createEngine();
+    deadline = Date.now() + timeLimitMs;
+    db?.run(database!);
+    let context = start(engine);
+    const answers: ServerAnswer[] = [];
+    for (const { powerCut, ...request } of requests) {
+      if (powerCut) power = 'cut after the next change';
+      try {
+        run(context, `serve(${JSON.stringify(JSON.stringify(request))})`, 'request.js', 'global');
+      } catch (problem) {
+        if (!isOff()) throw problem;
+      }
+      const hadPowerCut = isOff();
+      power = 'on';
       const record = JSON.parse(run(context, 'JSON.stringify(record)', 'record.js', 'global') as string);
-      return { ...record, error: record.error && locate(record.error.text, record.error.stack, solution) };
-    });
+      if (hadPowerCut) {
+        // SQLite removes the changes of an open transaction when it opens the file again.
+        if (hasOpenTransaction(db!)) db!.run('ROLLBACK');
+        context = start(await createEngine());
+      }
+      answers.push({
+        ...record,
+        error: record.error && locate(record.error.text, record.error.stack, solution),
+        ...(powerCut && { powerCut: hadPowerCut }),
+        ...(inspect && { openTransaction: hasOpenTransaction(db!), state: readState(db!, inspect) }),
+      });
+    }
     // An async handler can catch the interruption and still answer.
     return stopped ? { ok: false, error: STOPPED } : { ok: true, answers };
   } catch (problem) {
@@ -116,11 +160,20 @@ export async function runServer({ createEngine, sqlite }: Engines, { files, entr
   }
 }
 
-type SqlValues = (string | number | null)[] | Record<string, string | number | null>;
+type SqlValues = (string | number | null)[] | Row;
 
 const MAX_ROWS = 1000;
 
+const number = (db: Database, sql: string) => db.exec(sql)[0]!.values[0]![0] as number;
+
+/** Runs a statement. "changed" counts its rows, also when an error stopped a later statement of the same text. */
 function runSql(db: Database, sql: string, values: SqlValues | null) {
+  const before = number(db, 'SELECT total_changes()');
+  const result = tryStatement(db, sql, values);
+  return { ...result, changed: number(db, 'SELECT total_changes()') - before };
+}
+
+function tryStatement(db: Database, sql: string, values: SqlValues | null) {
   try {
     // db.exec() has no values and can contain several statements.
     if (values === null) {
@@ -133,13 +186,32 @@ function runSql(db: Database, sql: string, values: SqlValues | null) {
       statement.bind(Array.isArray(values) ? values : Object.fromEntries(Object.entries(values).flatMap(([name, value]) => [':', '@', '$'].map((prefix) => [prefix + name, value]))));
       const rows = [];
       while (rows.length < MAX_ROWS && statement.step()) rows.push(statement.getAsObject());
-      return { rows, changes: db.getRowsModified(), lastInsertRowid: db.exec('SELECT last_insert_rowid()')[0]!.values[0]![0] };
+      return { rows, changes: db.getRowsModified(), lastInsertRowid: number(db, 'SELECT last_insert_rowid()') };
     } finally {
       statement.free();
     }
   } catch (error) {
     return { error: error instanceof Error ? error.message : String(error) };
   }
+}
+
+/** SQLite has no function for this. But it refuses to start a second transaction. */
+function hasOpenTransaction(db: Database): boolean {
+  try {
+    db.run('BEGIN');
+  } catch {
+    return true;
+  }
+  db.run('ROLLBACK');
+  return false;
+}
+
+function readState(db: Database, queries: Record<string, string>): Record<string, Row[]> {
+  return Object.fromEntries(Object.entries(queries).map(([name, sql]) => {
+    const { rows, error } = tryStatement(db, sql, []);
+    if (error) throw new ServerError(`This page cannot read the ${name} any more. SQLite: ${error}`, '');
+    return [name, rows as Row[]];
+  }));
 }
 
 class ServerError extends Error {

@@ -166,8 +166,10 @@ function call(sql, params) {
   if (typeof sql !== 'string') throw new TypeError('The SQL statement must be a text');
   const named = params?.length === 1 && typeof params[0] === 'object' && params[0] !== null && !Array.isArray(params[0]);
   const values = named ? params[0] : params?.flat() ?? null;
-  const { error, ...result } = JSON.parse(runSql(sql, JSON.stringify(values)));
-  current().sql.push({ sql, values: values ?? [], rows: result.rows?.length ?? 0, error: error ?? null });
+  const { error, changed, off, ...result } = JSON.parse(runSql(sql, JSON.stringify(values)));
+  current().sql.push({ sql, values: values ?? [], rows: result.rows?.length ?? 0, changes: changed, error: error ?? null });
+  // Without power, nothing happens after this statement. The engine is stopped here.
+  while (off);
   if (error) throw new Error(error);
   return result;
 }
@@ -182,6 +184,17 @@ export const db = {
     },
   }),
   exec: (sql) => void call(sql, null),
+  transaction: (work) => (...args) => {
+    call('BEGIN', null);
+    try {
+      const result = work(...args);
+      call('COMMIT', null);
+      return result;
+    } catch (error) {
+      call('ROLLBACK', null);
+      throw error;
+    }
+  },
 };
 `;
 
