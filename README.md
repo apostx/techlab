@@ -177,13 +177,24 @@ npm run dev
 ### Structure
 
 - `src/platform/`: everything the labs share, such as the catalogue, the glossary, progress in `localStorage`, the workbench (`components/Workbench.tsx`) and the course of a scenario (`useScenario.ts`).
-- `src/labs/<lab>/`: views and engines of one lab. Both engines run in a web worker with a time limit.
-  - Database Lab runs learner queries in SQLite ([sql.js](https://github.com/sql-js/sql.js)).
-  - Cybersecurity Lab runs learner code in [QuickJS](https://github.com/justjake/quickjs-emscripten), a JavaScript engine compiled to WebAssembly. The code sees a small model of an Express server (`engine/serverFiles.ts`). It gets no function of the browser, so it cannot reach the network, the page or `localStorage`.
+- `src/platform/server/`: a small model of a Node.js server in the style of Express. It runs learner code in [QuickJS](https://github.com/justjake/quickjs-emscripten), a JavaScript engine compiled to WebAssembly, in a web worker with a time limit. The code gets no function of the browser, so it cannot reach the network, the page or `localStorage`. Its database is either a set of tables in a file or a real SQLite database.
+- `src/labs/<lab>/`: views and engines of one lab.
+  - Database Lab runs learner SQL in SQLite ([sql.js](https://github.com/sql-js/sql.js)). `engine/concurrent.ts` runs two servers with one database and decides in which order their statements run. `engine/connections.ts` models the locks between two connections, because sql.js has only one.
+  - Cybersecurity Lab uses the server model for most scenarios. Two of them add their own small model: `leaked-credential` for keys and servers, and `service-access` for access policies.
 - `src/labs/<lab>/scenarios/<scenario>/`: one scenario with its data, checks, texts and tests. Checks evaluate the result of a solution, never its text.
 - `src/styles/tokens.css`: the complete colour scheme.
 
-To add a scenario, create its folder and add a `load` function to its entry in `src/platform/catalogue.ts`. Entries without `load` appear as planned.
+To add a scenario, create its folder and add a `load` function to its entry in `src/platform/catalogue.ts`. Entries without `load` appear as planned. Then add it to `e2e/pages.spec.ts` and `e2e/scenarios.spec.ts`. The unit tests of a scenario run its starting state, several valid solutions and typical wrong ones.
+
+### What is simulated
+
+SQLite and QuickJS really run the solutions. Everything around them is a model, and the note at the end of each scenario says what it leaves out. The main simplifications are:
+
+- Servers handle one request after the other and have no network.
+- A power cut stops the server after its first change in the database. Then the page removes the changes without a COMMIT, as SQLite does.
+- Two servers never run at the same time. The page gives them turns, so that every run has the same result.
+- A release goes through five fixed phases. In each one, the page runs the SQL statements of the active versions, not their servers.
+- The numbers of rows in “Slow order history API” are counted by SQLite. The page shows no times.
 
 ### Deployment
 
