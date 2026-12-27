@@ -216,6 +216,32 @@ export const GLOSSARY = {
     short: 'The character * in an action or a resource stands for any characters. reports/2026/* fits all files in the folder reports/2026 and in the folders inside it.',
     more: 'reports/2026* also fits a folder with the name 2026-draft, because no slash limits the name.',
   },
+  queryPlan: {
+    name: 'Execution plan',
+    short: 'The steps with which a database answers a query. SQL says which rows you want, and the database chooses how to find them. EXPLAIN QUERY PLAN shows this choice.',
+    example: 'EXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE id = 5;\n\nSEARCH orders USING\n  INTEGER PRIMARY KEY (rowid=?)',
+  },
+  scanAndSearch: {
+    name: 'SCAN and SEARCH',
+    short: 'Two words in the plans of SQLite. SCAN means that it reads all rows from start to end. SEARCH means that it jumps to the rows with a certain value and reads only those.',
+    more: 'SCAN can be the right choice, for example when a report needs all rows or when a table is very small.',
+  },
+  dbIndex: {
+    name: 'Index',
+    short: 'A sorted list of the values of a column. Each entry points to its row in the table. The database finds a value in it without reading everything, like you find a word in the index of a book.',
+    more: 'The database updates every index when a row is added, changed or deleted.',
+    example: 'CREATE INDEX customers_email\nON customers (email);',
+  },
+  compositeIndex: {
+    name: 'Index with several columns',
+    short: 'A list that is sorted by the first column. Entries with the same value in the first column are sorted by the second one. An index on (country, city) has all cities of a country next to each other, in alphabetical order.',
+    more: 'This index also helps a query that asks only for a country. It does not help a query that asks only for a city.',
+    example: 'CREATE INDEX shops_place\nON shops (country, city);',
+  },
+  sortStep: {
+    name: 'USE TEMP B-TREE',
+    short: 'A line in the plans of SQLite. It means that SQLite puts all rows that it found into a temporary sorted list, because it did not read them in the right order. Only after the last row can it return the first one.',
+  },
 } satisfies Record<string, GlossaryEntry>;
 
 export type TermId = keyof typeof GLOSSARY;

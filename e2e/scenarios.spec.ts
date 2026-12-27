@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import * as unsafeSearch from '../src/labs/security/scenarios/unsafe-search/solutions';
+import * as slowOrderHistory from '../src/labs/database/scenarios/slow-order-history/solutions';
 import * as leakedCredential from '../src/labs/security/scenarios/leaked-credential/solutions';
 import * as serviceAccess from '../src/labs/security/scenarios/service-access/solutions';
 import * as tokenValidation from '../src/labs/security/scenarios/token-validation/solutions';
@@ -16,7 +17,7 @@ interface Course {
   /** Accessible name of a row on the map, and a part of its trace with the original solution. */
   trace: { row: string; text: string };
   /** A common wrong solution: how many checks pass, and what the feedback says. */
-  wrong: { code: string; passes: number; feedback: string };
+  wrong: { code: string; passes: number; feedback: string | RegExp };
   fixed: { code: string; trace: string };
 }
 
@@ -70,6 +71,16 @@ const COURSES: Course[] = [
     trace: { row: 'Trace request secrets:GetSecret payment-key', text: 'Statement 1 fits this request and allows it.' },
     wrong: { code: serviceAccess.WHOLE_BUCKET, passes: 3, feedback: 'The policy allows storage:PutObject on photos/originals/cat.jpg.' },
     fixed: { code: serviceAccess.FIXED, trace: 'No statement fits this request, so it is denied.' },
+  },
+  {
+    path: '#/database/slow-order-history',
+    title: 'Slow order history API',
+    editor: 'Index script',
+    runButton: 'Run queries',
+    start: [2, 5],
+    trace: { row: 'Trace request history, customer 7', text: 'SQLite read 20,000 rows and returned 20. Before it could return the first one, it had to sort all orders that it found.' },
+    wrong: { code: slowOrderHistory.CUSTOMER_ONLY, passes: 2, feedback: /For “history, customer 7”, SQLite read 6,\d\d\d rows to return 20\./ },
+    fixed: { code: slowOrderHistory.FIXED, trace: 'SQLite read 20 rows and returned 20.' },
   },
 ];
 

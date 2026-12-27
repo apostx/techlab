@@ -17,7 +17,7 @@ export const LABS: Lab[] = [
         concepts: 'Aggregation, grouping, duplicate rows',
         load: () => import('../labs/database/scenarios/sales-totals/SalesTotals'),
       },
-      { id: 'slow-order-history', title: 'Slow order history API', concepts: 'Indexes, query execution plans, filtering and sorting' },
+      { id: 'slow-order-history', title: 'Slow order history API', concepts: 'Indexes, query execution plans, filtering and sorting', load: () => import('../labs/database/scenarios/slow-order-history/SlowOrderHistory') },
       { id: 'duplicate-records', title: 'Duplicate customer or order records', concepts: 'Unique constraints, data integrity' },
       { id: 'account-balance', title: 'Inconsistent account balance', concepts: 'Transactions, atomicity, rollback' },
       { id: 'concurrent-updates', title: 'Concurrent updates', concepts: 'Isolation, locking, lost updates' },
