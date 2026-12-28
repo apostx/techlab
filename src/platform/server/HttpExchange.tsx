@@ -3,6 +3,7 @@ import styles from './HttpExchange.module.css';
 
 const REASONS: Record<number, string> = {
   200: 'OK',
+  201: 'Created',
   204: 'No Content',
   302: 'Found',
   400: 'Bad Request',
@@ -11,8 +12,12 @@ const REASONS: Record<number, string> = {
   404: 'Not Found',
   409: 'Conflict',
   422: 'Unprocessable Content',
+  429: 'Too Many Requests',
   500: 'Internal Server Error',
 };
+
+/** An HTML form sends its fields in the same format as a query string. */
+const isForm = (headers: Record<string, string>) => headers['Content-Type'] === 'application/x-www-form-urlencoded';
 
 function requestText(host: string, { method, path, cookies, headers = {}, body }: ServerRequest): string {
   const cookie = Object.entries(cookies).map(([name, value]) => `${name}=${value}`).join('; ');
@@ -21,7 +26,7 @@ function requestText(host: string, { method, path, cookies, headers = {}, body }
     `Host: ${host}`,
     ...(cookie ? [`Cookie: ${cookie}`] : []),
     ...Object.entries(headers).map(([name, value]) => `${name}: ${value}`),
-    ...(body === undefined ? [] : ['Content-Type: application/json', '', JSON.stringify(body, null, 2)]),
+    ...(body === undefined ? [] : isForm(headers) ? ['', String(new URLSearchParams(body as Record<string, string>))] : ['Content-Type: application/json', '', JSON.stringify(body, null, 2)]),
   ].join('\n');
 }
 

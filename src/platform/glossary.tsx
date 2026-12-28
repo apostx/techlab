@@ -345,6 +345,67 @@ export const GLOSSARY = {
     name: 'Reconciliation',
     short: 'After data moves from one system to another, you compare both sides in numbers. The records and sums on the old side must be equal to the new side plus everything that was rejected.',
   },
+  roundTrip: {
+    name: 'Round trip',
+    short: 'The way of a query to the database and of its result back to the server. The two programs usually run on different computers, so each round trip needs some time, often about a millisecond. This is true even if the query itself is very fast.',
+  },
+  inList: {
+    name: 'IN',
+    short: 'Compares a column with several values at once. The condition is true if one of them is equal.',
+    example: 'SELECT name\nFROM cities\nWHERE id IN (3, 8, 21)',
+  },
+  limitOffset: {
+    name: 'LIMIT and OFFSET',
+    short: 'LIMIT 10 returns at most ten rows. OFFSET 20 skips the first twenty rows of the result. The database counts them from the start each time the query runs.',
+    example: 'SELECT name\nFROM songs\nORDER BY name\nLIMIT 10 OFFSET 20',
+  },
+  sortSeveral: {
+    name: 'ORDER BY with two columns',
+    short: 'The database sorts by the first column. Only for rows with the same value in it, it looks at the second one. If all columns are equal, or if there is only one column, it can return these rows in any sequence.',
+    example: 'SELECT name, points\nFROM players\nORDER BY points DESC, name',
+  },
+  compareRows: {
+    name: 'Comparing two columns at once',
+    short: 'SQL can compare a pair of values. (a, b) < (5, 2) is true if a is smaller than 5. If a is exactly 5, then b must be smaller than 2.',
+    more: 'SQLite, PostgreSQL and MySQL know this form. It means the same as a < 5 OR (a = 5 AND b < 2).',
+  },
+  connectionPool: {
+    name: 'Connection pool',
+    short: 'A fixed number of open connections to the database, which all requests share. A request takes a free connection, uses it and gives it back. If none is free, the request waits.',
+    more: 'Opening a new connection takes time, and a database allows only a limited number. So most servers keep a small pool open.',
+  },
+  tryFinally: {
+    name: 'finally',
+    short: 'The block after finally runs whenever the code leaves the try block: at the end, after a return, and after an error. An error is not hidden. It goes on after the block.',
+    example: "const file = await open('log.txt');\ntry {\n  return await file.readFile();\n} finally {\n  await file.close();\n}",
+  },
+  cache: {
+    name: 'Cache',
+    short: 'A fast store for copies of data that takes longer to get from its real place. The server first looks into the cache. If the data is not there, it asks the database and stores a copy for the next request.',
+    more: 'Redis is a common cache server. Browsers and content delivery networks have caches as well.',
+  },
+  cacheKey: {
+    name: 'Cache key',
+    short: 'The name of an entry in the cache. The server builds the same name when it stores the entry and when it looks for it.',
+    example: 'city:27',
+  },
+  expiryTime: {
+    name: 'Time to live',
+    short: 'The time after which the cache removes an entry. It is often called TTL. It starts when the entry is stored.',
+  },
+  backup: {
+    name: 'Backup',
+    short: 'A copy of the data from one moment. It does not change afterwards. Restoring means that you use this copy to bring data back.',
+  },
+  changeLog: {
+    name: 'Change log',
+    short: 'A table to which the app only adds rows. Each row says what changed, and when. Changes that somebody makes directly in the database are not in it.',
+  },
+  updateSubquery: {
+    name: 'UPDATE with a subquery',
+    short: 'The new value of a column can come from another table. The database runs the subquery for each row that it changes. If the subquery finds nothing, the new value is NULL.',
+    example: 'UPDATE cities\nSET mayor = (\n  SELECT name FROM people\n  WHERE people.id = cities.mayor_id\n)',
+  },
 } satisfies Record<string, GlossaryEntry>;
 
 export type TermId = keyof typeof GLOSSARY;

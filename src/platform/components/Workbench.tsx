@@ -10,7 +10,7 @@ import { ScenarioHeader } from './ScenarioHeader';
 import { TermList } from './TermList';
 import styles from './Workbench.module.css';
 
-interface SourceFile {
+export interface SourceFile {
   name: string;
   /** Says what the file is, for screen readers. */
   label: string;

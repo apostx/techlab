@@ -84,6 +84,18 @@ describe('runServer', () => {
     expect(await answers("app.get('/', (req, res) => res.json(1));")).toMatchObject([{ status: 200, body: '1' }]);
   }, 20_000); // Filling the memory alone takes about three seconds.
 
+  it('gives a request its own time', async () => {
+    const code = "app.get('/', (req, res) => res.json([Date.now(), new Date().toISOString(), new Date(0).getTime(), new Date() instanceof Date]));";
+    const outcome = await runServer(engines, {
+      files: { 'routes.js': `import { app } from './app.js';\n${code}` },
+      entry: 'routes.js',
+      requests: [{ method: 'GET', path: '/', cookies: {}, time: Date.UTC(2026, 4, 9, 8, 30) }, { method: 'GET', path: '/', cookies: {} }],
+    });
+    const [first, second] = outcome.ok ? outcome.answers.map(({ body }) => JSON.parse(body!)) : [];
+    expect(first).toEqual([Date.UTC(2026, 4, 9, 8, 30), '2026-05-09T08:30:00.000Z', 0, true]);
+    expect(Math.abs(second[0] - Date.now())).toBeLessThan(60_000);
+  });
+
   it('reads the tables of data.js and reports the rows that were read', async () => {
     const outcome = await runServer(engines, {
       files: {

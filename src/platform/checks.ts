@@ -8,6 +8,15 @@ export const checkResult = (id: string, title: string, problem: string | null, s
   detail: problem ?? success,
 });
 
+/** The first problem in a list of steps or requests, or null. */
+export function findFirst<Item>(items: Item[], findProblem: (item: Item) => string | null): string | null {
+  for (const item of items) {
+    const problem = findProblem(item);
+    if (problem) return problem;
+  }
+  return null;
+}
+
 const NUMBERS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'];
 
 interface SecondCheck {

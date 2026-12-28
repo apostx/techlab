@@ -14,6 +14,8 @@ export interface ServerRequest {
   body?: unknown;
   /** The server loses power right after its first statement that changes data, and starts again before the next request. */
   powerCut?: boolean;
+  /** What the clock of the server shows during this request, in milliseconds. Without it, the server has the real time. */
+  time?: number;
 }
 
 /**
@@ -54,6 +56,8 @@ export interface ServerAnswer {
   /** Ids of the rows that the code read, by table. */
   observed: Record<string, number[]>;
   sql: SqlCall[];
+  /** What modeled parts of the server reported, such as a cache or a mail service. Each scenario defines its own notes. */
+  notes: unknown[];
   /** The server lost its power during this request. */
   powerCut?: boolean;
   /** The code started a transaction and did not end it. */

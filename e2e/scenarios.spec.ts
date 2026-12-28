@@ -5,6 +5,11 @@ import * as concurrentUpdates from '../src/labs/database/scenarios/concurrent-up
 import * as duplicateRecords from '../src/labs/database/scenarios/duplicate-records/solutions';
 import * as evolveSchema from '../src/labs/database/scenarios/evolve-schema/solutions';
 import * as legacyCustomers from '../src/labs/database/scenarios/legacy-customers/solutions';
+import * as connectionPool from '../src/labs/database/scenarios/connection-pool/solutions';
+import * as movingPages from '../src/labs/database/scenarios/moving-pages/solutions';
+import * as priceRestore from '../src/labs/database/scenarios/price-restore/solutions';
+import * as queryPerOrder from '../src/labs/database/scenarios/query-per-order/solutions';
+import * as staleCache from '../src/labs/database/scenarios/stale-cache/solutions';
 import * as slowOrderHistory from '../src/labs/database/scenarios/slow-order-history/solutions';
 import * as leakedCredential from '../src/labs/security/scenarios/leaked-credential/solutions';
 import * as serviceAccess from '../src/labs/security/scenarios/service-access/solutions';
@@ -136,6 +141,56 @@ const COURSES: Course[] = [
     trace: { row: 'Trace record 7 Mia Falk mia@mail.example', text: 'It belongs to customer 4, together with record 4. The old records had 75 + 25 points, and the customer has 75.' },
     wrong: { code: legacyCustomers.KEEPS_FIRST, passes: 3, feedback: 'Customer 1 (Anna Berg) has the date 2019-03-14 instead of 2017-01-05.' },
     fixed: { code: legacyCustomers.FIXED, trace: 'The old records had 75 + 25 points, and the customer has 100.' },
+  },
+  {
+    path: '#/database/query-per-order',
+    title: 'Too many queries for one page',
+    editor: 'Server code for the page',
+    runButton: 'Open pages',
+    start: [2, 4],
+    trace: { row: 'Trace day 8 May 5 orders', text: 'For 5 orders, the server sent 11 queries' },
+    wrong: { code: queryPerOrder.LOSES_ORDERS, passes: 2, feedback: 'does not show order 302, which has no items.' },
+    fixed: { code: queryPerOrder.FIXED, trace: 'For 5 orders, the server sent 2 queries' },
+  },
+  {
+    path: '#/database/moving-pages',
+    title: 'Orders missing from an endless list',
+    editor: 'Server code for the list',
+    runButton: 'Scroll through the list',
+    start: [3, 6],
+    trace: { row: 'Trace step The app loads page 2', text: 'It already had 105.' },
+    wrong: { code: movingPages.ONLY_TIME, passes: 4, feedback: 'were open all the time, but the app never received them.' },
+    fixed: { code: movingPages.FIXED, trace: 'The app received 4 orders.' },
+  },
+  {
+    path: '#/database/connection-pool',
+    title: 'A server that stops answering',
+    editor: 'Server code for bookings',
+    runButton: 'Send bookings',
+    start: [1, 4],
+    trace: { row: 'Trace booking 5 Eva Attic, 3 July', text: 'No connection is free. The request waits, and the guest gets no answer.' },
+    wrong: { code: connectionPool.FORGETS_ERRORS, passes: 2, feedback: 'Request 4 is over, but its connection is still in use.' },
+    fixed: { code: connectionPool.FIXED, trace: 'The booking is saved. The answer has status 201.' },
+  },
+  {
+    path: '#/database/stale-cache',
+    title: 'Old prices after a change',
+    editor: 'Server code for products',
+    runButton: 'Send requests',
+    start: [3, 6],
+    trace: { row: 'Trace request 10:04 a visitor opens Earl Grey', text: 'It says €12.00 for Earl Grey, but the database has €14.50.' },
+    wrong: { code: staleCache.FORGETS_LIST, passes: 4, feedback: 'the list shows €12.00 for Earl Grey.' },
+    fixed: { code: staleCache.FIXED, trace: 'The answer comes from the database.' },
+  },
+  {
+    path: '#/database/price-restore',
+    title: 'One wrong statement changed all prices',
+    editor: 'Script that restores the prices',
+    runButton: 'Run script',
+    start: [1, 5],
+    trace: { row: 'Trace product Helmet €49.00 10', text: 'The stock went from 10 to 12' },
+    wrong: { code: priceRestore.ONLY_BACKUP, passes: 3, feedback: 'Helmet costs €59.00 now.' },
+    fixed: { code: priceRestore.FIXED, trace: 'The price is €55.00, as it should be.' },
   },
 ];
 

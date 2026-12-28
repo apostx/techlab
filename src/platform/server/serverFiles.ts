@@ -8,7 +8,7 @@ export const RECORDER_JS = `
 let record;
 
 export function startRecord() {
-  record = { status: null, body: null, logs: [], error: null, observed: {}, sql: [] };
+  record = { status: null, body: null, logs: [], error: null, observed: {}, sql: [], notes: [] };
   globalThis.record = record;
 }
 
@@ -17,6 +17,25 @@ export const current = () => record;
 export function observe(name, value) {
   (record.observed[name] ??= []).push(value);
 }
+
+/** For modeled parts such as a cache, which report what they did. */
+export function note(value) {
+  record.notes.push(value);
+}
+
+// A request can come with its own time. Without one, the clock shows the real time.
+let time = null;
+export const setTime = (value) => void (time = value);
+const RealDate = Date;
+globalThis.Date = class Date extends RealDate {
+  constructor(...args) {
+    if (args.length === 0 && time !== null) super(time);
+    else super(...args);
+  }
+  static now() {
+    return time ?? RealDate.now();
+  }
+};
 
 const print = (value) => {
   if (typeof value === 'string') return value;
@@ -199,12 +218,14 @@ export const db = {
 `;
 
 export const MAIN_JS = `
-import { startRecord } from './recorder.js';
+import { setTime, startRecord } from './recorder.js';
 import { handle } from './app.js';
 
 startRecord();
 globalThis.serve = (text) => {
+  const request = JSON.parse(text);
   startRecord();
-  handle(JSON.parse(text));
+  setTime(request.time ?? null);
+  handle(request);
 };
 `;

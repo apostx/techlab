@@ -1,5 +1,5 @@
-import { createWorkerClient } from '../worker/client';
-import type { ServerJob, ServerOutcome } from './run';
+import { createWorkerClient, RunError } from '../worker/client';
+import type { ServerAnswer, ServerJob, ServerOutcome } from './run';
 
 const createClient = (create: () => Worker) =>
   createWorkerClient<ServerJob, ServerOutcome>({
@@ -14,3 +14,10 @@ export const runServers = createClient(() => new Worker(new URL('./worker.ts', i
 
 /** For jobs with a database. */
 export const runServersWithSqlite = createClient(() => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'sqlite' }));
+
+/** Runs the learner's code with the visible data and with the second data set. Code that cannot start is an error for the learner. */
+export async function runBoth(run: typeof runServers, visible: ServerJob, second: ServerJob): Promise<{ answers: ServerAnswer[]; second: ServerOutcome }> {
+  const [first, other] = await run([visible, second]);
+  if (!first!.ok) throw new RunError(first!.error);
+  return { answers: first!.answers, second: other! };
+}
