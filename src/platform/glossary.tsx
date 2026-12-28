@@ -406,6 +406,60 @@ export const GLOSSARY = {
     short: 'The new value of a column can come from another table. The database runs the subquery for each row that it changes. If the subquery finds nothing, the new value is NULL.',
     example: 'UPDATE cities\nSET mayor = (\n  SELECT name FROM people\n  WHERE people.id = cities.mayor_id\n)',
   },
+  patchMethod: {
+    name: 'PATCH',
+    short: 'An HTTP method that changes a part of something. The body contains only the fields that get a new value. PUT, in contrast, usually sends the whole thing again.',
+    example: 'PATCH /songs/12\n\n{ "title": "Blue River" }',
+  },
+  allowList: {
+    name: 'List of allowed names',
+    short: 'A list in the code with everything that is accepted. All other names are ignored or refused, also those that nobody has thought of.',
+  },
+  webOrigin: {
+    name: 'Origin',
+    short: 'Protocol, host and port of a page, for example https://news.example. The browser sends it in the header Origin with each POST request. JavaScript on the page cannot change it.',
+    more: 'If the page has no address of its own, for example in a sandboxed frame, the header says null. Programs that are not browsers can send any value.',
+  },
+  sameSiteCookie: {
+    name: 'SameSite',
+    short: 'A setting of a cookie. It says if the browser also sends the cookie with requests from other sites. Strict means never. Lax means only when somebody follows a link. None means always.',
+  },
+  fetchSite: {
+    name: 'Sec-Fetch-Site',
+    short: 'A header in which the browser says how far away the sending page is. same-origin means the same address, same-site a neighbour such as another subdomain, and cross-site another website.',
+  },
+  passwordHash: {
+    name: 'Password hash',
+    short: 'A value that is computed from a password. It is easy to compute, but nobody can compute the password from it. The server stores only the hash, and compares it with the hash of what somebody types.',
+  },
+  tooManyRequests: {
+    name: 'Status 429',
+    short: 'The name of this HTTP status is Too Many Requests. It tells the client to wait before it tries again.',
+    more: 'The header Retry-After can say how many seconds the client should wait.',
+  },
+  dateNow: {
+    name: 'Date.now()',
+    short: 'Returns the current time as a number: the milliseconds since the start of 1970. So one minute later is the same number plus 60,000.',
+    example: 'const inOneHour = Date.now() + 60 * 60 * 1000;',
+  },
+  parentFolder: {
+    name: 'Two dots in a path',
+    short: 'The part .. of a path means the folder above. One dot means the same folder.',
+    example: '/home/ada/music/../photos\n→ /home/ada/photos',
+  },
+  joinResolve: {
+    name: 'path.join and path.resolve',
+    short: 'Both put parts together and return a clean path without dots. join treats every part as text below the one before. resolve starts again when a part begins with a slash, like cd in a terminal.',
+    example: "path.join('/a/b', '/c')     // /a/b/c\npath.resolve('/a/b', '/c')  // /c",
+  },
+  toolCall: {
+    name: 'Tool call',
+    short: 'A language model can only write text. If it needs data or wants to do something, it writes the name of a function and its values. The server runs the function and gives the result back to the model.',
+  },
+  systemPrompt: {
+    name: 'System prompt',
+    short: 'A text at the start of each conversation, written by the developer. It tells the model its role and its rules. The model reads it together with all other texts.',
+  },
 } satisfies Record<string, GlossaryEntry>;
 
 export type TermId = keyof typeof GLOSSARY;

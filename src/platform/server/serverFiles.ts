@@ -124,7 +124,7 @@ export function handle(request) {
   const [path, search = ''] = request.path.split('?');
   const query = Object.fromEntries(search.split('&').filter(Boolean).map((pair) => pair.split('=').map((part) => decodeURIComponent(part.replaceAll('+', ' ')))));
   const headers = Object.fromEntries(Object.entries(request.headers ?? {}).map(([name, value]) => [name.toLowerCase(), value]));
-  const req = { method: request.method, path, url: request.path, cookies: { ...request.cookies }, params: {}, query, headers, body: request.body, get: (name) => headers[name.toLowerCase()] };
+  const req = { method: request.method, ip: request.ip, path, url: request.path, cookies: { ...request.cookies }, params: {}, query, headers, body: request.body, get: (name) => headers[name.toLowerCase()] };
   const steps = layers.flatMap((layer) => {
     const params = match(layer, req);
     return params ? layer.handlers.map((handler) => ({ handler, params })) : [];

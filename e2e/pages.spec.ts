@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 /** Width of the content beyond the screen. */
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-const SCENARIOS = ['#/database/missing-orders', '#/database/sales-totals', '#/database/slow-order-history', '#/database/duplicate-records', '#/database/account-balance', '#/database/concurrent-updates', '#/database/evolve-schema', '#/database/legacy-customers', '#/database/query-per-order', '#/database/moving-pages', '#/database/connection-pool', '#/database/stale-cache', '#/database/price-restore', '#/security/invoice-access', '#/security/unsafe-search', '#/security/unsafe-comments', '#/security/token-validation', '#/security/leaked-credential', '#/security/service-access'];
+const SCENARIOS = ['#/database/missing-orders', '#/database/sales-totals', '#/database/slow-order-history', '#/database/duplicate-records', '#/database/account-balance', '#/database/concurrent-updates', '#/database/evolve-schema', '#/database/legacy-customers', '#/database/query-per-order', '#/database/moving-pages', '#/database/connection-pool', '#/database/stale-cache', '#/database/price-restore', '#/security/invoice-access', '#/security/unsafe-search', '#/security/unsafe-comments', '#/security/token-validation', '#/security/leaked-credential', '#/security/service-access', '#/security/profile-update', '#/security/foreign-form', '#/security/sign-in-attempts', '#/security/file-download', '#/security/assistant-tools'];
 
 for (const path of ['./', '#/database', '#/security', ...SCENARIOS, '#/no/such-page']) {
   test(`${path} fits the screen`, async ({ page }) => {

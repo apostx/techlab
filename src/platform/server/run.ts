@@ -12,6 +12,8 @@ export interface ServerRequest {
   headers?: Record<string, string>;
   /** Sent as JSON. */
   body?: unknown;
+  /** Address of the computer that sends the request. */
+  ip?: string;
   /** The server loses power right after its first statement that changes data, and starts again before the next request. */
   powerCut?: boolean;
   /** What the clock of the server shows during this request, in milliseconds. Without it, the server has the real time. */

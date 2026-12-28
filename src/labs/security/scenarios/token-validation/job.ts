@@ -1,6 +1,6 @@
 import type { ServerJob, ServerRequest } from '../../../../platform/server/run';
 import { BOOKINGS_JS, configSource, createHeader, type DataSet } from './data';
-import HMAC_JS from './hmac.js?raw';
+import HMAC_JS from '../../hmac.js?raw';
 import JWT_JS from './jwt.js?raw';
 
 export { JWT_JS };

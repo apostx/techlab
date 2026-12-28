@@ -1,4 +1,4 @@
-import { fromBase64Url, hmacSha256 } from './hmac';
+import { fromBase64Url, hmacSha256 } from '../../hmac';
 
 export interface TokenView {
   header: Record<string, unknown>;

@@ -176,11 +176,11 @@ npm run dev
 
 ### Structure
 
-- `src/platform/`: everything the labs share, such as the catalogue, the glossary, progress in `localStorage`, the workbench (`components/Workbench.tsx`) and the course of a scenario (`useScenario.ts`).
-- `src/platform/server/`: a small model of a Node.js server in the style of Express. It runs learner code in [QuickJS](https://github.com/justjake/quickjs-emscripten), a JavaScript engine compiled to WebAssembly, in a web worker with a time limit. The code gets no function of the browser, so it cannot reach the network, the page or `localStorage`. Its database is either a set of tables in a file or a real SQLite database.
+- `src/platform/`: everything the labs share, such as the catalogue, the glossary, progress in `localStorage`, the workbench (`components/Workbench.tsx`) and the course of a scenario (`useScenario.ts`). For a scenario in which the learner follows single requests or steps, `components/TraceScenario.tsx` is the whole page. It only needs the data, the checks and the texts.
+- `src/platform/server/`: a small model of a Node.js server in the style of Express. It runs learner code in [QuickJS](https://github.com/justjake/quickjs-emscripten), a JavaScript engine compiled to WebAssembly, in a web worker with a time limit. The code gets no function of the browser, so it cannot reach the network, the page or `localStorage`. Its database is either a set of tables in a file or a real SQLite database. A request can come with its own time, and a scenario can add its own modules, such as a cache or a connection pool.
 - `src/labs/<lab>/`: views and engines of one lab.
   - Database Lab runs learner SQL in SQLite ([sql.js](https://github.com/sql-js/sql.js)). `engine/concurrent.ts` runs two servers with one database and decides in which order their statements run. `engine/connections.ts` models the locks between two connections, because sql.js has only one.
-  - Cybersecurity Lab uses the server model for most scenarios. Two of them add their own small model: `leaked-credential` for keys and servers, and `service-access` for access policies.
+  - Cybersecurity Lab uses the server model for most scenarios. Some of them add their own small model, for example `leaked-credential` for keys and servers, `service-access` for access policies, and `file-download` for a disk with `node:fs` and `node:path`.
 - `src/labs/<lab>/scenarios/<scenario>/`: one scenario with its data, checks, texts and tests. Checks evaluate the result of a solution, never its text.
 - `src/styles/tokens.css`: the complete colour scheme.
 
@@ -194,7 +194,11 @@ SQLite and QuickJS really run the solutions. Everything around them is a model, 
 - A power cut stops the server after its first change in the database. Then the page removes the changes without a COMMIT, as SQLite does.
 - Two servers never run at the same time. The page gives them turns, so that every run has the same result.
 - A release goes through five fixed phases. In each one, the page runs the SQL statements of the active versions, not their servers.
-- The numbers of rows in “Slow order history API” are counted by SQLite. The page shows no times.
+- The numbers of rows in “Slow order history API” are counted by SQLite, and the numbers of queries in “Too many queries for one page” by the server model. The pages show no times.
+- The connection pool, the cache, the mail service, the disk and the password function are short programs with the most important behaviour of the real ones.
+- The clock of a server shows the times that the scenario needs, so 15 minutes pass in a moment.
+- The headers of a browser and the addresses of computers are part of the test data.
+- There is no AI model. A small program plays it and always asks for the same things.
 
 ### Deployment
 

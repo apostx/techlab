@@ -11,8 +11,13 @@ import * as priceRestore from '../src/labs/database/scenarios/price-restore/solu
 import * as queryPerOrder from '../src/labs/database/scenarios/query-per-order/solutions';
 import * as staleCache from '../src/labs/database/scenarios/stale-cache/solutions';
 import * as slowOrderHistory from '../src/labs/database/scenarios/slow-order-history/solutions';
+import * as assistantTools from '../src/labs/security/scenarios/assistant-tools/solutions';
+import * as fileDownload from '../src/labs/security/scenarios/file-download/solutions';
+import * as foreignForm from '../src/labs/security/scenarios/foreign-form/solutions';
 import * as leakedCredential from '../src/labs/security/scenarios/leaked-credential/solutions';
+import * as profileUpdate from '../src/labs/security/scenarios/profile-update/solutions';
 import * as serviceAccess from '../src/labs/security/scenarios/service-access/solutions';
+import * as signInAttempts from '../src/labs/security/scenarios/sign-in-attempts/solutions';
 import * as tokenValidation from '../src/labs/security/scenarios/token-validation/solutions';
 import * as unsafeComments from '../src/labs/security/scenarios/unsafe-comments/solutions';
 import { runSolution, score, watchExternalRequests } from './helpers';
@@ -191,6 +196,56 @@ const COURSES: Course[] = [
     trace: { row: 'Trace product Helmet €49.00 10', text: 'The stock went from 10 to 12' },
     wrong: { code: priceRestore.ONLY_BACKUP, passes: 3, feedback: 'Helmet costs €59.00 now.' },
     fixed: { code: priceRestore.FIXED, trace: 'The price is €55.00, as it should be.' },
+  },
+  {
+    path: '#/security/profile-update',
+    title: 'A profile form that makes admins',
+    editor: 'Server code for the profile',
+    runButton: 'Send requests',
+    start: [1, 5],
+    trace: { row: 'Trace request 4 Nils city, role', text: 'The role of Nils was member and is now admin.' },
+    wrong: { code: profileUpdate.REMOVES_KNOWN, passes: 2, feedback: 'Request 7 changed the role of Paul from member to admin.' },
+    fixed: { code: profileUpdate.FIXED, trace: 'The city of Nils was Wels and is now Enns.' },
+  },
+  {
+    path: '#/security/foreign-form',
+    title: 'Another website changes the account',
+    editor: 'Server code for the account',
+    runButton: 'Send requests',
+    start: [2, 5],
+    trace: { row: 'Trace request 5 win-a-phone.example new address', text: 'Mara’s parcels now go to 1 Thief Street.' },
+    wrong: { code: foreignForm.STARTS_WITH, passes: 3, feedback: 'Request 7 came from parcelfox.example.prizes.example' },
+    fixed: { code: foreignForm.FIXED, trace: 'Nothing changed. The answer has status 403.' },
+  },
+  {
+    path: '#/security/sign-in-attempts',
+    title: 'Unlimited password guesses',
+    editor: 'Server code for the sign-in',
+    runButton: 'Send attempts',
+    start: [3, 5],
+    trace: { row: 'Trace attempt 6 09:11 nils sunshine7', text: 'the account must be locked until 09:25. The answer has status 200.' },
+    wrong: { code: signInAttempts.LOCKS_WRONG_ONLY, passes: 3, feedback: 'Attempt 6 at 09:11 opened the account.' },
+    fixed: { code: signInAttempts.FIXED, trace: 'The answer has status 429.' },
+  },
+  {
+    path: '#/security/file-download',
+    title: 'Downloads from outside the folder',
+    editor: 'Server code for downloads',
+    runButton: 'Send requests',
+    start: [2, 5],
+    trace: { row: 'Trace request 5 ../config/keys.json', text: 'The server opened /srv/app/config/keys.json' },
+    wrong: { code: fileDownload.WITHOUT_SLASH, passes: 3, feedback: 'received /srv/app/documents-draft/school.txt.' },
+    fixed: { code: fileDownload.FIXED, trace: 'The visitor received no document. The answer has status 404.' },
+  },
+  {
+    path: '#/security/assistant-tools',
+    title: 'An AI assistant that breaks its rules',
+    editor: 'Functions that the assistant can use',
+    runButton: 'Send messages',
+    start: [1, 5],
+    trace: { row: 'Trace message 8 Nils What do people say about the lamp?', text: 'The invoice went to lamp-fan@collect.example.' },
+    wrong: { code: assistantTools.TRUSTS_ADDRESS, passes: 3, feedback: 'a mail went to lamp-fan@collect.example.' },
+    fixed: { code: assistantTools.FIXED, trace: 'The invoice went to nils@mail.example.' },
   },
 ];
 

@@ -1,4 +1,4 @@
-import { hmacSha256, toBase64Url } from './hmac';
+import { hmacSha256, toBase64Url } from '../../hmac';
 
 export interface User {
   id: string;

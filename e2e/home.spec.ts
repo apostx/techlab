@@ -8,9 +8,9 @@ const main = (page: Page) => page.getByRole('main');
 
 test('the side bar opens one lab at a time', async ({ page }) => {
   await page.goto('./');
-  await expect(main(page).getByRole('listitem')).toHaveCount(19);
+  await expect(main(page).getByRole('listitem')).toHaveCount(24);
   await page.getByRole('link', { name: /^Cybersecurity Lab/ }).click();
-  await expect(main(page).getByRole('listitem')).toHaveCount(6);
+  await expect(main(page).getByRole('listitem')).toHaveCount(11);
   await expect(page).toHaveTitle('Cybersecurity Lab | TechLab');
   await expect(main(page).getByRole('link', { name: /^Start: Customer can see/ })).toBeVisible();
   await page.goBack();
@@ -39,7 +39,7 @@ test('after the last scenario, there is nothing left to start', async ({ page })
   const paths = await main(page).getByRole('listitem').getByRole('link').evaluateAll((links) => links.map((link) => link.getAttribute('href')!.replace('#/', '')));
   await saveProgress(page, Object.fromEntries(paths.map((path) => [path, { solved: true }])));
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('You solved all 19 scenarios');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('You solved all 24 scenarios');
   await expect(main(page).getByRole('link', { name: /^(Start|Continue):/ })).toHaveCount(0);
 });
 

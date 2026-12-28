@@ -76,7 +76,7 @@ export function Explanation() {
       <div>
         <h3>Other ways to solve it</h3>
         <p>Many APIs put the time and the id into one text, called a cursor, and return it with each page. The app sends it back and does not need to know what is in it.</p>
-        <p>The condition can also be written with OR: the time is smaller, or it is equal and the id is smaller. An index on <code>(time, id)</code> makes both forms fast, also at the end of a long list. With OFFSET, the database has to read all rows that it skips.</p>
+        <p>The condition can also be written with OR: the time is smaller, or it is equal and the id is smaller. An index on <code>(time, id)</code> keeps the query fast, also at the end of a long list. Look at the query plan, because not every database uses the index equally well for both forms. With OFFSET, the database has to read all rows that it skips.</p>
       </div>
     </>
   );

@@ -13,6 +13,7 @@
 .error { margin-top: 12px; display: grid; gap: 2px; color: var(--problem); font-weight: 600; overflow-wrap: anywhere; }
 .error span { color: var(--ink-soft); font-weight: 400; }
 .inspector summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--action); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.inspector > h3 { margin: 12px 0 4px; font-size: 1rem; font-weight: 700; }
 .inspector pre { margin: 0; padding: 16px 20px; border-radius: 10px; background: var(--tint); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.94rem; }
 .side { display: grid; gap: 16px; align-content: start; }
 

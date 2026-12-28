@@ -32,15 +32,23 @@ function requestText(host: string, { method, path, cookies, headers = {}, body }
 
 function responseText({ status, body }: ServerAnswer): string {
   if (status === null) return 'The server never sent an answer.';
+  const reason = REASONS[status] ?? '';
+  const firstLine = `HTTP/1.1 ${status} ${reason}`.trimEnd();
+  if (status === 204) return firstLine;
   let content = body ?? '';
   let type = content.trimStart().startsWith('<') ? 'text/html' : 'text/plain';
-  try {
-    content = JSON.stringify(JSON.parse(content), null, 2);
-    type = 'application/json';
-  } catch {
-    // Not JSON: shown as it is.
+  if (content === String(status)) {
+    // res.sendStatus() sends the name of the status.
+    content = reason || content;
+  } else {
+    try {
+      content = JSON.stringify(JSON.parse(content), null, 2);
+      type = 'application/json';
+    } catch {
+      // Not JSON: shown as it is.
+    }
   }
-  return `HTTP/1.1 ${status} ${REASONS[status] ?? ''}`.trimEnd() + `\nContent-Type: ${type}\n\n${content}`;
+  return `${firstLine}\nContent-Type: ${type}\n\n${content}`;
 }
 
 /** Shows one request and its answer as the text that a browser and a server exchange. */
